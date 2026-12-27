@@ -24,17 +24,19 @@ function measure(bytes) {
   return `${Math.round(bytes * 10) / 10} ${units[unit]}`;
 }
 
-// The catalogue's own figure stands in until the real one is known.
-const sized = (app) => (app.size ? measure(app.size) : app.listed);
-
-const occupied = (app) => (app.disk ? measure(app.disk) : "");
+// Figures and labels that follow the newest release. The catalogue's own stand in
+// until that is known.
+const facts = {
+  size: (app) => (app.size ? measure(app.size) : app.listed.size),
+  disk: (app) => (app.disk ? measure(app.disk) : ""),
+  version: (app) => app.latest ?? "",
+  // Below 1.0 is a beta; from 1.0 a title needs no label.
+  status: (app) => (app.latest ? (app.latest.startsWith("0.") ? "Beta" : "") : app.listed.status),
+};
 
 function draw(app) {
-  for (const node of document.querySelectorAll("[data-size]")) {
-    if (node.dataset.size === app.name) node.textContent = sized(app);
-  }
-  for (const node of document.querySelectorAll("[data-disk]")) {
-    if (node.dataset.disk === app.name) node.textContent = occupied(app);
+  for (const node of document.querySelectorAll("[data-fact]")) {
+    if (node.dataset.of === app.name) node.textContent = facts[node.dataset.fact](app);
   }
   app.views = app.views.filter((view) => view.box.isConnected || !view.drawn);
   for (const view of app.views) {
@@ -137,7 +139,7 @@ function track(title) {
   const name = title.name;
   let app = apps.get(name);
   if (app) return app;
-  app = { name, views: [], installed: undefined, latest: null, size: null, disk: null, listed: title.size ?? "", unfinished: false, doing: "", done: 0, error: "", keep: false };
+  app = { name, views: [], installed: undefined, latest: null, size: null, disk: null, listed: { size: title.size ?? "", status: title.status ?? "" }, unfinished: false, doing: "", done: 0, error: "", keep: false };
   // What uninstalling could leave in place, if the player asks.
   app.keeps = title.game ? "Keep save games" : title.app.data?.length ? "Keep my settings" : "";
   apps.set(name, app);
@@ -154,22 +156,12 @@ function track(title) {
   return app;
 }
 
-/** A title's size, which inside the app follows what would really be downloaded. */
-export function sizeLabel(title) {
-  const node = element("span", { className: "size", textContent: title.size ?? "" });
+/** A span holding one of a title's facts, kept current inside the app. */
+export function fact(title, name) {
+  const node = element("span", { className: name, textContent: title[name] ?? "" });
   if (tauri && (title.app || title.game)) {
-    node.dataset.size = title.name;
-    node.textContent = sized(track(title));
-  }
-  return node;
-}
-
-/** The space a title takes once installed; empty where that is not known beforehand. */
-export function diskLabel(title) {
-  const node = element("span", { className: "size" });
-  if (tauri && title.game) {
-    node.dataset.disk = title.name;
-    node.textContent = occupied(track(title));
+    Object.assign(node.dataset, { fact: name, of: title.name });
+    node.textContent = facts[name](track(title));
   }
   return node;
 }

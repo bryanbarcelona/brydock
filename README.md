@@ -135,7 +135,7 @@ which files in them are saves (at most one `*` per pattern):
 Cut a build into pieces, then upload what the bucket (`brydock-games`) lacks:
 
 ```powershell
-uv run --with fastcdc python scripts/pack_game.py BUILD.zip 0.1.0 protocol-halcyon
+uv run --with fastcdc python scripts/pack_game.py BUILD.zip protocol-halcyon D:/Coding/axiom/protocol-halcyon
 uv run --with boto3 python scripts/upload_game.py protocol-halcyon --prune
 ```
 
@@ -155,6 +155,8 @@ The upload reads its key from `~/.brydock-r2.txt` (`access_key_id=`,
 ### Sizes
 
 Inside BryDock, sizes are not typed by hand. An app's download is the size of the setup file on its latest GitHub release. A game's download and installed sizes are added up from its manifest. `size` in `catalog.json` only stands in until those are known.
+
+The version shown is the newest release's, and it sets the label: below 1.0 reads **Beta**, from 1.0 there is none.
 
 ## Data and removal
 

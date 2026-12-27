@@ -1,5 +1,5 @@
 import { art } from "/art.js";
-import { installControls, sizeLabel, diskLabel } from "/launcher.js";
+import { installControls, fact } from "/launcher.js";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -60,9 +60,10 @@ function product(title, brand) {
     ["Studio", `${brand.strong}${brand.light}`],
     ["Price", title.price],
     ["Platform", title.platform],
-    ["Download", sizeLabel(title)],
-    ["Installed", diskLabel(title)],
-    ["Status", title.status],
+    ["Version", fact(title, "version")],
+    ["Download", fact(title, "size")],
+    ["Installed", fact(title, "disk")],
+    ["Status", fact(title, "status")],
   ].filter(([, value]) => value);
   const zoom = document.querySelector(".zoom");
   const shots = (title.screenshots ?? []).map((shot) => {
@@ -197,7 +198,7 @@ function tile(title, brand) {
     title.cover ? picture(title.cover, "poster") : art(brand.id),
     icon(brand),
     ...(title.install ? [make("strong", { textContent: title.name })] : []),
-    make("span", { className: "badge", textContent: title.status }),
+    make("span", { className: "badge" }, fact(title, "status")),
   );
   cover.addEventListener("pointermove", (event) => {
     const box = cover.getBoundingClientRect();
@@ -210,7 +211,7 @@ function tile(title, brand) {
     { className: "tile" },
     make("a", { href: page(title), ariaLabel: title.name }, cover),
     make("h3", {}, make("a", { href: page(title), textContent: title.name })),
-    make("p", { className: "meta" }, title.platform ?? "", sizeLabel(title)),
+    make("p", { className: "meta" }, title.platform ?? "", fact(title, "size")),
   );
   const install = installControls(title, "action small");
   if (install) node.append(install);

@@ -1,6 +1,9 @@
 """Cut a game build into pieces that BryDock can download one by one.
 
-``uv run --with fastcdc python scripts/pack_game.py BUILD.zip VERSION NAME``
+``uv run --with fastcdc python scripts/pack_game.py BUILD.zip NAME GAME_REPO``
+
+The version is the newest ``v`` tag of the game's repository, as set by
+``cz bump``. It must be newer than the one packed last.
 
 ``packages/NAME/`` then holds ``manifest.json`` and ``chunks/``, ready to be
 uploaded. A piece is named by the checksum of its contents, so a new version only
@@ -12,6 +15,7 @@ import argparse
 import hashlib
 import json
 import shutil
+import subprocess
 import tempfile
 import zipfile
 import zlib
@@ -42,9 +46,29 @@ def cut(source: Path, chunks: Path) -> list[list[object]]:
     return listed
 
 
+def tagged(repo: Path) -> str:
+    """Return the version of the newest tag reachable in ``repo``."""
+    git = shutil.which("git")
+    if git is None:
+        raise SystemExit("git was not found")
+    command = [git, "describe", "--tags", "--abbrev=0", "--match", "v[0-9]*"]
+    tag = subprocess.run(command, cwd=repo, capture_output=True, text=True, check=True)
+    return tag.stdout.strip().removeprefix("v")
+
+
+def require_newer(version: str, packed: Path) -> None:
+    """Stop unless ``version`` is above the one in the ``packed`` manifest."""
+    if not packed.is_file():
+        return
+    last = json.loads(packed.read_text(encoding="utf-8"))["version"]
+    if tuple(map(int, version.split("."))) <= tuple(map(int, last.split("."))):
+        raise SystemExit(f"{version} is not newer than {last}. Run cz bump in the game's repository first.")
+
+
 def pack(build: Path, version: str, name: str, launch: str) -> None:
     """Write the manifest and the pieces of ``build``."""
     output = ROOT / "packages" / name
+    require_newer(version, output / "manifest.json")
     chunks = output / "chunks"
     chunks.mkdir(parents=True, exist_ok=True)
     files = []
@@ -78,11 +102,11 @@ def main() -> None:
     """Read the command line."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("build", type=Path)
-    parser.add_argument("version")
     parser.add_argument("name", help="folder under packages/, and in the bucket")
+    parser.add_argument("repo", type=Path, help="the game's repository, for its version")
     parser.add_argument("--launch", default="ProtocolHalcyon.exe")
     options = parser.parse_args()
-    pack(options.build, options.version, options.name, options.launch)
+    pack(options.build, tagged(options.repo), options.name, options.launch)
 
 
 if __name__ == "__main__":
