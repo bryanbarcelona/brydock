@@ -1,11 +1,20 @@
-// The three promises arrive one after another as they scroll into view.
+// The three promises and the picture below them arrive as they scroll into view,
+// after the top of the page has introduced itself.
 const list = document.querySelector(".promises");
-list.classList.add("waiting");
-new IntersectionObserver(([entry], watcher) => {
-  if (!entry.isIntersecting) return;
-  list.classList.replace("waiting", "arrived");
-  watcher.disconnect();
-}, { threshold: 0.4 }).observe(list);
+
+function arrive(node, share, wait) {
+  node.classList.add("waiting");
+  setTimeout(() => {
+    new IntersectionObserver(([entry], watcher) => {
+      if (!entry.isIntersecting) return;
+      node.classList.replace("waiting", "arrived");
+      watcher.disconnect();
+    }, { threshold: share }).observe(node);
+  }, wait);
+}
+
+arrive(list, 0.4, 1200);
+arrive(document.querySelector(".shot"), 0.15, 1700);
 
 // The bars of the chart bounce to new heights on hover. Leaving plays the same
 // movement backwards, from wherever it has got to.
