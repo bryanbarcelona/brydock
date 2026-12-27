@@ -1,3 +1,14 @@
+## v0.3.0 (2026-12-27)
+
+### Feat
+
+- show each title's version, label betas by it and version games from their tags
+- work out download and installed sizes from the release itself
+
+### Fix
+
+- **site**: keep the lower parts hidden until they arrive
+
 ## v0.2.0 (2026-12-27)
 
 ### Feat
