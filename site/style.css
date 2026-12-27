@@ -69,3 +69,21 @@ footer { padding: 40px 20px 28px; font-size: 0.75rem; }
 .promises b { display: block; margin-bottom: 4px; color: #f8fafc; font-size: 1rem; }
 .promises + .shot { margin-top: 36px; }
 @media (max-width: 720px) { .promises { grid-template-columns: minmax(0, 1fr); } }
+
+/* The cards rise in one after another. Hovering colours the icon from the bottom up and then
+   strikes it through; leaving runs both backwards. */
+.promises li { position: relative; overflow: hidden; transition: opacity 0.6s, translate 0.6s, background-color 0.3s; transition-delay: calc(var(--turn-in, 0) * 0.16s); }
+.promises li:nth-child(2) { --turn-in: 1; }
+.promises li:nth-child(3) { --turn-in: 2; }
+.promises.waiting li { opacity: 0; translate: 0 26px; }
+.promises li:hover { background-color: rgb(32 34 42 / 0.9); translate: 0 -3px; transition-delay: 0s; }
+.promises li::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: linear-gradient(90deg, #8b5cf6, #357ba3, #38aaac, #79d6ae); scale: 0 1; transition: scale 0.45s; }
+.promises li:hover::after { scale: 1 1; }
+.promises svg { display: block; width: 30px; height: 30px; margin: 0 auto 10px; overflow: visible; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.promises .rest { stroke: #646e7e; }
+.promises .tint { stroke: #38aaac; clip-path: inset(110% -10% -10% -10%); transition: clip-path 0.4s ease-in-out 0.15s; }
+.promises li:hover .tint { clip-path: inset(-10%); transition-delay: 0s; }
+.promises .cross { stroke: #8b5cf6; stroke-dasharray: 1 2; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset 0.25s, opacity 0s 0.25s; }
+.promises li:hover .cross { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.3s 0.3s, opacity 0s 0.3s; }
+.promises .bar { transform-box: fill-box; transform-origin: bottom; }
+@media (prefers-reduced-motion: reduce) { .promises li, .promises li::after, .promises .tint, .promises .cross { transition: none !important; } }
