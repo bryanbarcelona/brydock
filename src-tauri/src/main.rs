@@ -1,0 +1,26 @@
+// No console window beside the launcher in release builds.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod apps;
+mod catalog;
+mod update;
+
+fn main() {
+    tauri::Builder::default()
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            catalog::catalog,
+            apps::installed_version,
+            apps::latest_version,
+            apps::install,
+            apps::launch,
+            apps::uninstall,
+            apps::can_remove_dock,
+            apps::remove_dock,
+            apps::open_link,
+            update::check_dock_update,
+            update::update_dock,
+        ])
+        .run(tauri::generate_context!())
+        .expect("BryDock could not start");
+}

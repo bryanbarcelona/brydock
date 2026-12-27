@@ -1,0 +1,16 @@
+.wrangler/
+.dev.vars
+node_modules/
+src-tauri/target/
+src-tauri/gen/
+dist/
+.ruff_cache/
+# Superseded artwork, kept on this PC only.
+brand/covers-archive/
+site/img/brydock.svg
+site/img/covers/
+site/img/shots/
+site/img/marks/
+site/catalog.json
+__pycache__/
+cloudflare_api.txt

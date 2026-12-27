@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <g transform="translate(32, 24)">
+    <rect x="0" y="0" width="112" height="112" rx="24" fill="none" stroke="#94A3B8" stroke-width="10" />
+    <rect x="22" y="76" width="68" height="14" rx="7" fill="#64748B" />
+    <path d="M56 26 L78 58 H34 Z" fill="#E2E8F0" />
+  </g>
+  <text x="172" y="96" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5" fill="#F8FAFC">Bry<tspan font-weight="400" fill="#94A3B8">Dock</tspan></text>
+  <text x="175" y="124" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="4" fill="#64748B">LAUNCHER &amp; HUB</text>
+</svg>

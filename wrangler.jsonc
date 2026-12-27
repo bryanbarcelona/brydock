@@ -1,0 +1,9 @@
+{
+  "name": "brydock",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./site" },
+  // Served on its own address only; Cloudflare creates the DNS record.
+  "routes": [{ "pattern": "brydock.bryanbarcelona.com", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false
+}

@@ -1,0 +1,51 @@
+{
+  "productName": "BryDock",
+  "identifier": "io.github.bryanbarcelona.brydock",
+  "build": {
+    "frontendDist": "../public"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "BryDock",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "theme": "Dark",
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis"
+    ],
+    "icon": [
+      "icons/icon.ico"
+    ],
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    },
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEFDRUVDMTI2N0E4MTcxODEKUldTQmNZRjZKc0h1ckhicVJRY3BSMWgwbzd0Q3FCaUxubTNYczh4TDYrVUVYVlc1ZUxTM0dTWSsK",
+      "endpoints": [
+        "https://github.com/bryanbarcelona/brydock/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "quiet"
+      }
+    }
+  }
+}

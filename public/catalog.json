@@ -1,0 +1,290 @@
+{
+  "brands": [
+    {
+      "id": "games",
+      "nav": "Games",
+      "mark": "brypulse",
+      "strong": "Bry",
+      "light": "Pulse",
+      "line": "Game Studios"
+    },
+    {
+      "id": "software",
+      "nav": "Software",
+      "mark": "brybytes",
+      "strong": "Bry",
+      "light": "Bytes",
+      "line": "Software"
+    },
+    {
+      "id": "streaming",
+      "nav": "Streaming",
+      "mark": "brycast",
+      "strong": "Bry",
+      "light": "Cast+",
+      "line": "Streaming"
+    },
+    {
+      "id": "pictures",
+      "nav": "Pictures",
+      "mark": "bryvory",
+      "strong": "Bry",
+      "light": "Vory",
+      "line": "Pictures",
+      "serif": true
+    },
+    {
+      "id": "dev",
+      "nav": "Developers",
+      "mark": "brypy",
+      "strong": "Bry",
+      "light": "Py",
+      "line": "Python Packages"
+    }
+  ],
+  "titles": [
+    {
+      "brand": "games",
+      "name": "Protocol Halcyon",
+      "cover": "/img/covers/protocol-halcyon.jpg",
+      "banner": "/img/covers/protocol-halcyon-banner.jpg",
+      "status": "Test build",
+      "platform": "Windows",
+      "size": "2.5 GB",
+      "summary": "Some research is not meant to leave the building.",
+      "about": [
+        "The Hanseatic Directorate of Special Scientific Projects does not publish its findings. It does not confirm its sites, name its staff or say what it keeps below them.",
+        "For years its work has run on schedule, behind doors that open for very few people, under a name chosen to sound like nothing at all: Protocol Halcyon.",
+        "Then came one night that the schedule did not account for.",
+        "What remains is a sealed file, a review that is not on any calendar, and the footage from body camera 04. The Directorate would like to hear what happened. It may already have decided."
+      ],
+      "url": null
+    },
+    {
+      "brand": "software",
+      "name": "The Good Bits",
+      "cover": "/img/covers/the-good-bits.jpg",
+      "banner": "/img/covers/the-good-bits-banner.jpg",
+      "status": "Preview",
+      "platform": "Windows",
+      "size": "",
+      "app": {
+        "repo": "bryanbarcelona/the-good-bits",
+        "product": "The Good Bits"
+      },
+      "summary": "Turns your holiday clips and photos into a montage cut to music. Runs entirely on your computer.",
+      "url": null,
+      "price": "Free",
+      "about": [
+        "Turns a folder of holiday clips and photos into a short montage cut to music, then lets you fine-tune it on a timeline. It runs entirely on your computer.",
+        "This is an early release, so expect rough edges. It is not code-signed, so Windows may warn before running it."
+      ],
+      "features": [
+        "Picks the best moment of each clip by sharpness, movement, exposure and loudness",
+        "Cuts on the beat of your own music or of 1,700 stock tracks, with the credit filled in",
+        "Eleven styles, each with its own colour look and transitions",
+        "Timeline editing: reorder, lengthen, swap, split screens, undo and redo",
+        "16:9, 9:16 or 1:1, up to 4K",
+        "Optional place names from your clips' GPS positions, looked up offline",
+        "Lists every file it could not use, and why"
+      ],
+      "screenshots": [
+        {
+          "src": "/img/shots/the-good-bits-timeline.jpg",
+          "caption": "The edit on the timeline, ready to fine-tune"
+        },
+        {
+          "src": "/img/shots/the-good-bits-start.jpg",
+          "caption": "Pick a style, drop in a folder, make the video"
+        },
+        {
+          "src": "/img/shots/the-good-bits-music.jpg",
+          "caption": "Stock music, with the credit filled in for you"
+        }
+      ]
+    },
+    {
+      "brand": "dev",
+      "name": "brybox",
+      "featured": false,
+      "status": "On PyPI",
+      "platform": "Python package",
+      "size": "",
+      "summary": "A personal automation toolkit for sorting documents, photos, videos and email.",
+      "about": [
+        "Replaces a pile of one-off scripts with one library driven by config files. Several parts are wired to specific personal accounts, so treat it as a working example as much as a tool to run as-is."
+      ],
+      "features": [
+        "Normalises photo and video libraries, with deduplication",
+        "Classifies PDFs and files them by category and date",
+        "Renames academic PDFs from their DOI",
+        "Triages an email inbox and fetches documents from web portals"
+      ],
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/brybox/"
+        },
+        {
+          "label": "Source on GitHub",
+          "url": "https://github.com/bryanbarcelona/brybox"
+        }
+      ],
+      "url": null,
+      "install": [
+        {
+          "label": "uv",
+          "command": "uv add brybox"
+        },
+        {
+          "label": "pip",
+          "command": "pip install brybox"
+        }
+      ]
+    },
+    {
+      "brand": "dev",
+      "name": "data-symmetry",
+      "featured": false,
+      "status": "On PyPI",
+      "platform": "Python package",
+      "size": "",
+      "summary": "Compare, deduplicate and tidy huge file trees.",
+      "about": [
+        "A fast command-line tool written in Go, usable by people and AI agents alike. It runs through uvx without being installed."
+      ],
+      "features": [
+        "Finds duplicate files, also resized or re-encoded images",
+        "Compares two folder trees",
+        "Sweeps away junk files after one confirmation",
+        "JSON output and stable exit codes"
+      ],
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/data-symmetry/"
+        },
+        {
+          "label": "Source on GitHub",
+          "url": "https://github.com/bryanbarcelona/data-symmetry"
+        }
+      ],
+      "url": null,
+      "install": [
+        {
+          "label": "Run once",
+          "command": "uvx data-symmetry"
+        },
+        {
+          "label": "Keep it",
+          "command": "uv tool install data-symmetry"
+        },
+        {
+          "label": "pip",
+          "command": "pip install data-symmetry"
+        }
+      ],
+      "skill": {
+        "note": "Teaches Claude Code to use data-symmetry safely: a dry run first, and nothing deleted without your approval. Run these two in Claude Code.",
+        "commands": [
+          "/plugin marketplace add bryanbarcelona/data-symmetry",
+          "/plugin install data-symmetry@data-symmetry"
+        ]
+      }
+    },
+    {
+      "brand": "dev",
+      "name": "imagetensors",
+      "featured": false,
+      "status": "On PyPI",
+      "platform": "Python package",
+      "size": "",
+      "summary": "One interface for reading proprietary microscopy image formats.",
+      "about": [
+        "Converts microscopy files into standardised five-dimensional NumPy arrays (T, Z, C, Y, X), so analysis code does not need to care about the format."
+      ],
+      "features": [
+        "Reads several proprietary microscopy formats",
+        "Always returns the same (T, Z, C, Y, X) layout"
+      ],
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/imagetensors/"
+        },
+        {
+          "label": "Source on GitHub",
+          "url": "https://github.com/bryanbarcelona/imagetensors"
+        }
+      ],
+      "url": null,
+      "install": [
+        {
+          "label": "uv",
+          "command": "uv add imagetensors"
+        },
+        {
+          "label": "pip",
+          "command": "pip install imagetensors"
+        }
+      ]
+    },
+    {
+      "brand": "dev",
+      "name": "lutopia",
+      "featured": false,
+      "status": "On PyPI",
+      "platform": "Python package",
+      "size": "",
+      "summary": "Tool-agnostic LUT and colormap management for Python.",
+      "about": [
+        "Treats every palette, from a smooth gradient to a legacy 256-step table, as one continuous function, with one API across plotting libraries."
+      ],
+      "features": [
+        "One API for gradients and lookup tables",
+        "Works with Matplotlib and other visualisation libraries"
+      ],
+      "links": [
+        {
+          "label": "PyPI",
+          "url": "https://pypi.org/project/lutopia/"
+        },
+        {
+          "label": "Source on GitHub",
+          "url": "https://github.com/bryanbarcelona/lutopia"
+        }
+      ],
+      "url": null,
+      "install": [
+        {
+          "label": "uv",
+          "command": "uv add lutopia"
+        },
+        {
+          "label": "pip",
+          "command": "pip install lutopia"
+        }
+      ]
+    },
+    {
+      "brand": "streaming",
+      "name": "BryCast+",
+      "status": "Members only",
+      "platform": "Web and TV",
+      "size": "",
+      "summary": "The private streaming service.",
+      "url": null,
+      "action": "Members only"
+    },
+    {
+      "brand": "pictures",
+      "name": "Coming Soon",
+      "status": "In development",
+      "platform": "Film",
+      "size": "",
+      "summary": "Films from BryVory are in development.",
+      "url": null,
+      "action": ""
+    }
+  ]
+}

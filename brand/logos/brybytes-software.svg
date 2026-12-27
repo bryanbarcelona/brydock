@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" width="640" height="160">
+  <g transform="translate(32, 24)">
+    <rect x="0" y="12" width="44" height="44" rx="10" fill="#E2E8F0" />
+    <rect x="56" y="0" width="44" height="44" rx="10" fill="#94A3B8" />
+    <rect x="0" y="68" width="44" height="44" rx="10" fill="#475569" />
+    <rect x="56" y="56" width="44" height="44" rx="10" fill="#CBD5E1" />
+  </g>
+  <text x="172" y="96" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.5" fill="#F8FAFC">Bry<tspan font-weight="400" fill="#94A3B8">Bytes</tspan></text>
+  <text x="175" y="124" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="14" font-weight="600" letter-spacing="4" fill="#64748B">SOFTWARE</text>
+</svg>

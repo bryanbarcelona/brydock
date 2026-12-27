@@ -1,0 +1,23 @@
+[package]
+name = "brydock"
+# No version here: it comes from the git tag once releases are set up.
+edition = "2024"
+rust-version = "1.92"
+description = "BryDock launcher"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tauri = { version = "2", features = [] }
+tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "zip"] }
+ureq = { version = "3", default-features = false, features = ["json", "native-tls"] }
+winreg = "0.55"
+
+[features]
+default = ["custom-protocol"]
+# Serves the bundled interface instead of looking for a development server.
+custom-protocol = ["tauri/custom-protocol"]

@@ -1,0 +1,127 @@
+//! The list of titles, fetched from the download site so that adding one does not
+//! take a new BryDock.
+//!
+//! The newest copy wins: the site's, then the last one fetched, then the one built
+//! in. What a fetched copy may ask for is limited here, because it decides which
+//! installers run.
+
+use std::fs;
+use std::sync::RwLock;
+use std::time::Duration;
+
+use serde::{Deserialize, Serialize};
+use tauri::async_runtime::spawn_blocking;
+use tauri::{AppHandle, Manager};
+
+const BUILT_IN: &str = include_str!("../../public/catalog.json");
+/// Only releases from this account can be installed, whatever the site says.
+const OWNER: &str = "bryanbarcelona/";
+
+/// Test builds set `BRYDOCK_SITE` while compiling to use a local server.
+const SITE: &str = match option_env!("BRYDOCK_SITE") {
+    Some(site) => site,
+    None => "https://brydock.bryanbarcelona.com",
+};
+
+static CURRENT: RwLock<Option<String>> = RwLock::new(None);
+
+#[derive(Deserialize)]
+pub struct Catalog {
+    pub brands: Vec<Brand>,
+    pub titles: Vec<Title>,
+}
+
+#[derive(Deserialize)]
+pub struct Brand {
+    id: String,
+}
+
+#[derive(Deserialize)]
+pub struct Title {
+    pub name: String,
+    brand: String,
+    pub app: Option<App>,
+    #[serde(default)]
+    pub links: Vec<Link>,
+}
+
+#[derive(Deserialize)]
+pub struct Link {
+    pub url: String,
+}
+
+#[derive(Deserialize)]
+pub struct App {
+    pub repo: String,
+    pub product: String,
+}
+
+#[derive(Serialize)]
+pub struct Store {
+    json: String,
+    site: &'static str,
+}
+
+fn parse(json: &str) -> Result<Catalog, String> {
+    let catalog: Catalog = serde_json::from_str(json).map_err(|e| e.to_string())?;
+    for title in &catalog.titles {
+        if !catalog.brands.iter().any(|brand| brand.id == title.brand) {
+            return Err(format!("{} belongs to no division", title.name));
+        }
+        if let Some(app) = &title.app {
+            let own = app.repo.strip_prefix(OWNER).is_some_and(|name| !name.contains(['/', '?', '#']));
+            // The product names a registry key and a program file.
+            if !own || app.product.contains(['\\', '/', ':']) {
+                return Err(format!("{} is not an app BryDock may install", title.name));
+            }
+        }
+        if title.links.iter().any(|link| !link.url.starts_with("https://")) {
+            return Err(format!("{} has a link that is not https", title.name));
+        }
+    }
+    Ok(catalog)
+}
+
+/// The catalogue in use.
+pub fn current() -> Result<Catalog, String> {
+    let held = CURRENT.read().map_err(|e| e.to_string())?;
+    parse(held.as_deref().unwrap_or(BUILT_IN))
+}
+
+fn fetch() -> Result<String, String> {
+    let json = crate::apps::http()
+        .get(format!("{SITE}/catalog.json"))
+        .config()
+        .timeout_global(Some(Duration::from_secs(5)))
+        .build()
+        .call()
+        .and_then(|mut response| response.body_mut().read_to_string())
+        .map_err(|e| e.to_string())?;
+    parse(&json)?;
+    Ok(json)
+}
+
+#[tauri::command]
+pub async fn catalog(handle: AppHandle) -> Result<Store, String> {
+    let cache = handle.path().app_cache_dir().map_err(|e| e.to_string())?.join("catalog.json");
+    spawn_blocking(move || {
+        let json = fetch()
+            .inspect(|json| {
+                // A copy that cannot be saved only matters the next time offline.
+                if let Some(folder) = cache.parent() {
+                    let _ = fs::create_dir_all(folder).and_then(|()| fs::write(&cache, json));
+                }
+            })
+            .or_else(|error| {
+                eprintln!("catalogue not fetched: {error}");
+                fs::read_to_string(&cache)
+                    .map_err(|e| e.to_string())
+                    .and_then(|json| parse(&json).map(|_| json))
+            })
+            .unwrap_or_else(|_| BUILT_IN.to_owned());
+        *CURRENT.write().map_err(|e| e.to_string())? = Some(json.clone());
+        Ok(Store { json, site: SITE })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}

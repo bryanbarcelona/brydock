@@ -1,0 +1,48 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+  background: #101114;
+  color: #f8fafc;
+  font: 16px/1.6 "Inter Variable", "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+}
+body::before, body::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  animation: roam 30s ease-in-out infinite alternate;
+}
+body::before { --glow: rgb(34 211 238 / 0.16); top: -45vmax; right: -25vmax; }
+body::after { --glow: rgb(139 92 246 / 0.15); bottom: -45vmax; left: -25vmax; animation-duration: 40s; }
+@keyframes roam { to { transform: translate(8vmax, 6vmax) scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { body::before, body::after { animation: none; } }
+
+header { display: flex; align-items: center; gap: 10px; padding: 24px; font-size: 1.35rem; }
+header img { width: 32px; height: 32px; }
+header span, footer { color: #8591a3; }
+header b, footer b { color: #f8fafc; font-weight: 800; }
+
+main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 48px 20px 0; width: 100%; max-width: 1040px; }
+h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.08; letter-spacing: -0.035em; }
+h1 + p { margin-top: 18px; color: #cbd5e1; font-size: 1.1rem; }
+.download { margin-top: 34px; padding: 16px 40px; border-radius: 12px; background: #f8fafc; color: #0f172a; font-weight: 700; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.download:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgb(34 211 238 / 0.25); }
+.facts { margin-top: 14px; color: #8591a3; font-size: 0.85rem; }
+.note { margin-top: 6px; color: #8591a3; font-size: 0.8rem; max-width: 46ch; }
+.note b { color: #cbd5e1; }
+.shot { display: block; width: 100%; margin-top: 56px; border-radius: 14px; border: 1px solid #2f323a; box-shadow: 0 30px 80px rgb(0 0 0 / 0.55); }
+footer { padding: 40px 20px 28px; font-size: 0.75rem; }
+.promises { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; margin-top: 48px; list-style: none; }
+.promises li { padding: 20px; border-radius: 14px; background: rgb(25 26 31 / 0.7); color: #8591a3; font-size: 0.85rem; }
+.promises b { display: block; margin-bottom: 4px; color: #f8fafc; font-size: 1rem; }
+.promises + .shot { margin-top: 36px; }
+@media (max-width: 720px) { .promises { grid-template-columns: minmax(0, 1fr); } }

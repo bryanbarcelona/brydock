@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>BryDock</title>
+  <link rel="icon" href="/img/marks/brydock.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.min.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }
+  </script>
+</head>
+<body>
+  <div id="intro" hidden>
+    <canvas></canvas>
+    <p class="intro-name"><b>Bry</b>Dock</p>
+    <div class="loading"><span><i></i></span><p>Getting everything ready</p></div>
+    <button type="button" class="intro-skip" hidden>Skip</button>
+  </div>
+
+  <div class="ambient" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="top" data-tauri-drag-region>
+    <a class="home" href="#home">
+      <img src="/img/marks/brydock.svg" alt="">
+      <span class="word"><b>Bry</b>Dock</span>
+    </a>
+    <input type="search" id="search" placeholder="Search BryDock" aria-label="Search">
+    <div class="window" data-tauri-drag-region>
+      <a class="gear" href="#settings" aria-label="Settings" title="Settings" hidden><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.8 1.8M16.7 16.7l1.8 1.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8"/><circle cx="12" cy="12" r="6.6"/></svg></a>
+      <button type="button" data-window="minimize" aria-label="Minimize" hidden><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <button type="button" data-window="toggleMaximize" aria-label="Maximize" hidden><svg viewBox="0 0 12 12"><rect x="2.5" y="2.5" width="7" height="7" rx="1"/></svg></button>
+      <button type="button" data-window="close" aria-label="Close" hidden><svg viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6"/></svg></button>
+    </div>
+  </header>
+
+  <button type="button" id="replay" hidden>Replay intro</button>
+
+  <aside class="rail">
+    <nav aria-label="Sections"></nav>
+    <div class="group">
+      <img src="/img/marks/brygroup.svg" alt="">
+      <span>A <b>Bry</b>Group company</span>
+    </div>
+  </aside>
+
+  <div class="page">
+    <main>
+      <section class="hero" aria-roledescription="carousel" aria-label="Featured">
+        <div class="stage"></div>
+        <ol class="picker"></ol>
+      </section>
+      <div class="shelves"></div>
+      <section class="product" hidden></section>
+      <section class="settings" hidden>
+        <a class="back" href="#home">← Back to the store</a>
+        <h1>Settings</h1>
+
+        <h2>Updates</h2>
+        <div class="row">
+          <div><b id="dock-version">BryDock</b><p>Looks for a new version at start and every few hours.</p></div>
+          <button type="button" id="dock-update">Check for updates</button>
+        </div>
+        <label class="row toggle">
+          <div><b>Update automatically</b><p>Installs a new version when BryDock starts.</p></div>
+          <input type="checkbox" id="auto-update"><i></i>
+        </label>
+
+        <h2>About</h2>
+        <div class="row">
+          <div><b>No account, no analytics</b><p>BryDock has no login and collects nothing about you.</p></div>
+        </div>
+        <div class="row" id="remove-row" hidden>
+          <div><b>Uninstall BryDock</b><p>Apps you installed with it stay.</p></div>
+          <button type="button" id="remove-dock">Uninstall BryDock</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="zoom" onclick="this.close()"></dialog>
+
+  <script type="module" src="/app.js"></script>
+  <script type="module" src="/intro.js"></script>
+</body>
+</html>
