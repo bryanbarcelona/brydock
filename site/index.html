@@ -18,7 +18,7 @@
   <main>
     <h1>Everything,<br>in one place.</h1>
     <p>One clean launcher to install, update and start what BryGroup makes.</p>
-    <a class="download" href="https://github.com/bryanbarcelona/brydock/releases/latest/download/BryDock-setup.exe">Download for Windows</a>
+    <a class="download" href="https://github.com/bryanbarcelona/brydock/releases/latest/download/BryDock-setup.exe">Download for Windows<small id="release" hidden></small></a>
     <p class="facts">Windows 10 or 11</p>
     <p class="note">The installer is not code-signed yet. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
     <ul class="promises">
@@ -30,5 +30,16 @@
   </main>
 
   <footer>A <b>Bry</b>Group company</footer>
+  <script>
+    // The newest release, so that a new version needs no new page. Without an answer the button stays as it is.
+    fetch("https://api.github.com/repos/bryanbarcelona/brydock/releases/latest")
+      .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
+      .then(({ tag_name }) => {
+        const label = document.getElementById("release");
+        label.textContent = `${tag_name.replace(/^v/, "")} · latest`;
+        label.hidden = false;
+      })
+      .catch(() => {});
+  </script>
 </body>
 </html>

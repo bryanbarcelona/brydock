@@ -35,6 +35,7 @@ main { flex: 1; display: flex; flex-direction: column; align-items: center; padd
 h1 { font-size: clamp(2.2rem, 6vw, 3.8rem); line-height: 1.08; letter-spacing: -0.035em; }
 h1 + p { margin-top: 18px; color: #cbd5e1; font-size: 1.1rem; }
 .download { margin-top: 34px; padding: 16px 40px; border-radius: 12px; background: #f8fafc; color: #0f172a; font-weight: 700; text-decoration: none; transition: transform 0.15s, box-shadow 0.15s; }
+.download small { margin-left: 12px; color: #64748b; font-size: 0.75rem; font-weight: 500; }
 .download:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgb(34 211 238 / 0.25); }
 .facts { margin-top: 14px; color: #8591a3; font-size: 0.85rem; }
 .note { margin-top: 6px; color: #8591a3; font-size: 0.8rem; max-width: 46ch; }
