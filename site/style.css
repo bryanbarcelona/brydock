@@ -88,24 +88,22 @@ footer { padding: 40px 20px 28px; font-size: 0.75rem; }
 .promises .bar { transform-box: fill-box; transform-origin: bottom; }
 @media (prefers-reduced-motion: reduce) { .promises li, .promises li::after, .promises .tint, .promises .cross { transition: none !important; } }
 
-/* The headline wears the logo's greys. A light passes over "Everything" once as it appears,
-   and again on hover. */
+/* The headline wears the logo's greys. Hovering it fills "the Bry way" with colour from left
+   to right, which stays until the pointer leaves. */
 h1 .rest { color: #94a3b8; }
-h1 .lead {
-  background: linear-gradient(105deg, #f8fafc 0 40%, #64748b 47%, #94a3b8 50%, #f8fafc 58% 100%) 0 0 / 300% 100%;
+h1 .way {
+  background: linear-gradient(90deg, #8b5cf6, #357ba3, #38aaac, #79d6ae) 0 0 / 0% 100% no-repeat, #f8fafc;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  transition: background-position 1.2s ease-in-out;
-  animation: sheen 1.8s ease-in-out 0.9s backwards;
+  transition: background-size 0.6s cubic-bezier(0.45, 0, 0.25, 1);
 }
-h1:hover .lead { background-position: 100% 0; }
-@keyframes sheen { from { background-position: 100% 0; } }
+h1:hover .way { background-size: 100% 100%, auto; }
 
 /* The page introduces itself from the top down. */
 header, h1 .lead, h1 .rest, h1 + p, .download, .facts, .note { animation-name: appear; animation-duration: 0.9s; animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1); animation-fill-mode: backwards; }
 h1 .lead, h1 .rest { display: inline-block; }
-h1 .lead { animation-name: appear, sheen; animation-duration: 0.9s, 1.8s; animation-delay: 0.15s, 0.9s; }
+h1 .lead { animation-delay: 0.15s; }
 h1 .rest { animation-delay: 0.4s; }
 h1 + p { animation-delay: 0.65s; }
 .download { animation-delay: 0.85s; }
@@ -113,4 +111,4 @@ h1 + p { animation-delay: 0.65s; }
 .shot { transition: opacity 0.9s, translate 0.9s; }
 .shot.waiting { opacity: 0; translate: 0 24px; }
 @keyframes appear { from { opacity: 0; translate: 0 12px; } }
-@media (prefers-reduced-motion: reduce) { header, h1 .lead, h1 .rest, h1 + p, .download, .facts, .note { animation: none; } h1 .lead, .shot { transition: none; } }
+@media (prefers-reduced-motion: reduce) { header, h1 .lead, h1 .rest, h1 + p, .download, .facts, .note { animation: none; } h1 .way, .shot { transition: none; } }
