@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
+  <canvas id="field" aria-hidden="true"></canvas>
   <header>
     <img src="/img/brydock.svg" alt="">
     <span><b>Bry</b>Dock</span>
@@ -18,7 +19,14 @@
   <main>
     <h1>Everything,<br>in one place.</h1>
     <p>One clean launcher to install, update and start what BryGroup makes.</p>
-    <a class="download" href="https://github.com/bryanbarcelona/brydock/releases/latest/download/BryDock-setup.exe">Download for Windows<small id="release" hidden></small></a>
+    <a class="download" href="https://github.com/bryanbarcelona/brydock/releases/latest/download/BryDock-setup.exe">Download for Windows<small id="release" hidden></small>
+      <svg aria-hidden="true">
+        <linearGradient id="mako">
+          <stop offset="0" stop-color="#8b5cf6"/><stop offset="0.3" stop-color="#357ba3"/><stop offset="0.6" stop-color="#38aaac"/><stop offset="0.8" stop-color="#79d6ae"/><stop offset="1" stop-color="#38aaac"/>
+          <animateTransform attributeName="gradientTransform" type="rotate" from="0 0.5 0.5" to="360 0.5 0.5" dur="1.8s" repeatCount="indefinite"/>
+        </linearGradient>
+        <rect pathLength="100"/>
+      </svg></a>
     <p class="facts">Windows 10 or 11</p>
     <p class="note">The installer is not code-signed yet. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
     <ul class="promises">
@@ -30,6 +38,7 @@
   </main>
 
   <footer>A <b>Bry</b>Group company</footer>
+  <script src="/background.js"></script>
   <script>
     // The newest release, so that a new version needs no new page. Without an answer the button stays as it is.
     fetch("https://api.github.com/repos/bryanbarcelona/brydock/releases/latest")
