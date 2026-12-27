@@ -1,8 +1,7 @@
 //! The list of titles, fetched from the download site so that adding one does not
 //! take a new BryDock.
 //!
-//! The newest copy wins: the site's, then the last one fetched, then the one built
-//! in. What a fetched copy may ask for is limited here, because it decides which
+//! The site's copy wins; without a connection the last one fetched is used. What a fetched copy may ask for is limited here, because it decides which
 //! installers run.
 
 use std::fs;
@@ -13,7 +12,6 @@ use serde::{Deserialize, Serialize};
 use tauri::async_runtime::spawn_blocking;
 use tauri::AppHandle;
 
-const BUILT_IN: &str = include_str!("../../public/catalog.json");
 /// Only releases from this account can be installed, whatever the site says.
 const OWNER: &str = "bryanbarcelona/";
 
@@ -126,7 +124,7 @@ fn allowed(game: &Game) -> bool {
 /// The catalogue in use.
 pub fn current() -> Result<Catalog, String> {
     let held = CURRENT.read().map_err(|e| e.to_string())?;
-    parse(held.as_deref().unwrap_or(BUILT_IN))
+    parse(held.as_deref().ok_or("The store has not been loaded")?)
 }
 
 fn fetch() -> Result<String, String> {
@@ -159,7 +157,7 @@ pub async fn catalog(handle: AppHandle) -> Result<Store, String> {
                     .map_err(|e| e.to_string())
                     .and_then(|json| parse(&json).map(|_| json))
             })
-            .unwrap_or_else(|_| BUILT_IN.to_owned());
+            .map_err(|e| format!("No saved copy of the store: {e}"))?;
         *CURRENT.write().map_err(|e| e.to_string())? = Some(json.clone());
         Ok(Store { json, site: SITE })
     })
@@ -172,7 +170,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_built_in_catalogue_is_accepted() {
-        parse(BUILT_IN).unwrap();
+    fn the_published_catalogue_is_accepted() {
+        parse(include_str!("../../public/catalog.json")).unwrap();
     }
 }

@@ -301,5 +301,5 @@ load()
   .then(render)
   .catch((error) => {
     console.error(error);
-    document.querySelector(".shelves").textContent = "The store could not be loaded.";
+    document.querySelector(".shelves").textContent = "The store could not be loaded. Check your internet connection and restart BryDock.";
   });
