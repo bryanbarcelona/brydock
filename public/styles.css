@@ -291,3 +291,7 @@ button.action.small { min-width: 0; }
 .toggle input:checked + i::after { translate: 16px 0; }
 .toggle input:focus-visible + i { outline: 2px solid var(--soft); outline-offset: 2px; }
 .group { margin-top: auto; }
+
+/* A size not yet known leaves no separator and no empty row behind. */
+.meta .size:not(:empty)::before { content: " · "; }
+dt:has(+ dd > .size:empty), dd:has(> .size:empty) { display: none; }

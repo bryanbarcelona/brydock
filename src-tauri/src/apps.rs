@@ -200,11 +200,28 @@ pub fn unfinished(name: String) -> Result<bool, String> {
     })
 }
 
+/// The newest version, how much a fresh install of it downloads and, where that
+/// is known beforehand, the space it then takes.
+#[derive(Serialize)]
+pub struct Newest {
+    version: String,
+    size: Option<u64>,
+    disk: Option<u64>,
+}
+
 #[tauri::command]
-pub async fn latest_version(name: String) -> Result<String, String> {
+pub async fn latest_release(name: String) -> Result<Newest, String> {
     spawn_blocking(move || match find(&name)? {
-        Target::App(app) => Ok(version(&latest(&app)?)),
-        Target::Game(game) => Ok(games::latest(&game)?.version),
+        Target::App(app) => {
+            let release = latest(&app)?;
+            let setup = release.assets.iter().find(|asset| asset.name.ends_with(SETUP_SUFFIX));
+            Ok(Newest { version: version(&release), size: setup.map(|asset| asset.size), disk: None })
+        }
+        Target::Game(game) => {
+            let manifest = games::latest(&game)?;
+            let (size, disk) = (Some(manifest.download_size()), Some(manifest.installed_size()));
+            Ok(Newest { version: manifest.version, size, disk })
+        }
     })
     .await
     .map_err(|e| e.to_string())?

@@ -152,6 +152,10 @@ The upload reads its key from `~/.brydock-r2.txt` (`access_key_id=`,
 - Only `downloads.bryanbarcelona.com` is accepted. Test builds set
   `BRYDOCK_GAMES` (and `BRYDOCK_SITE`) while compiling.
 
+### Sizes
+
+Inside BryDock, sizes are not typed by hand. An app's download is the size of the setup file on its latest GitHub release. A game's download and installed sizes are added up from its manifest. `size` in `catalog.json` only stands in until those are known.
+
 ## Data and removal
 
 BryDock keeps its data in `%LOCALAPPDATA%\BryGroup\BryDock`, and uninstalling it

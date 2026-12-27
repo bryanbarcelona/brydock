@@ -1,5 +1,5 @@
 import { art } from "/art.js";
-import { installControls } from "/launcher.js";
+import { installControls, sizeLabel, diskLabel } from "/launcher.js";
 
 const make = (tag, props = {}, ...children) => {
   const node = Object.assign(document.createElement(tag), props);
@@ -17,7 +17,6 @@ function backdrop(title, brand) {
   if (title.cover) return [picture(title.cover, "wash"), picture(title.cover, "key-art")];
   return [art(brand.id)];
 }
-const meta = (title) => [title.platform, title.size].filter(Boolean).join(" · ");
 
 // `action` overrides the label of a title that cannot be fetched; "" drops it.
 function action(title) {
@@ -61,7 +60,8 @@ function product(title, brand) {
     ["Studio", `${brand.strong}${brand.light}`],
     ["Price", title.price],
     ["Platform", title.platform],
-    ["Size", title.size],
+    ["Download", sizeLabel(title)],
+    ["Installed", diskLabel(title)],
     ["Status", title.status],
   ].filter(([, value]) => value);
   const zoom = document.querySelector(".zoom");
@@ -118,7 +118,7 @@ function product(title, brand) {
           ? [make("h2", { textContent: "What it does" }), make("ul", {}, ...title.features.map((text) => make("li", { textContent: text })))]
           : []),
       ),
-      make("dl", {}, ...facts.flatMap(([term, value]) => [make("dt", { textContent: term }), make("dd", { textContent: value })])),
+      make("dl", {}, ...facts.flatMap(([term, value]) => [make("dt", { textContent: term }), make("dd", {}, value)])),
     ),
     ...(shots.length ? [make("h2", { textContent: "Screenshots" }), make("div", { className: "shots" }, ...shots)] : []),
   ];
@@ -210,7 +210,7 @@ function tile(title, brand) {
     { className: "tile" },
     make("a", { href: page(title), ariaLabel: title.name }, cover),
     make("h3", {}, make("a", { href: page(title), textContent: title.name })),
-    make("p", { textContent: meta(title) }),
+    make("p", { className: "meta" }, title.platform ?? "", sizeLabel(title)),
   );
   const install = installControls(title, "action small");
   if (install) node.append(install);

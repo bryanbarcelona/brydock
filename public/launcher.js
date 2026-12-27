@@ -13,7 +13,29 @@ function label(app) {
   return app.latest && app.latest !== app.installed ? "Update" : "Play";
 }
 
+// Binary units, as Windows counts them, with a decimal only where it says something.
+function measure(bytes) {
+  const units = ["bytes", "KB", "MB", "GB"];
+  let unit = 0;
+  while (bytes >= 1023.95 && unit < units.length - 1) {
+    bytes /= 1024;
+    unit += 1;
+  }
+  return `${Math.round(bytes * 10) / 10} ${units[unit]}`;
+}
+
+// The catalogue's own figure stands in until the real one is known.
+const sized = (app) => (app.size ? measure(app.size) : app.listed);
+
+const occupied = (app) => (app.disk ? measure(app.disk) : "");
+
 function draw(app) {
+  for (const node of document.querySelectorAll("[data-size]")) {
+    if (node.dataset.size === app.name) node.textContent = sized(app);
+  }
+  for (const node of document.querySelectorAll("[data-disk]")) {
+    if (node.dataset.disk === app.name) node.textContent = occupied(app);
+  }
   app.views = app.views.filter((view) => view.box.isConnected || !view.drawn);
   for (const view of app.views) {
     view.drawn = true;
@@ -115,14 +137,14 @@ function track(title) {
   const name = title.name;
   let app = apps.get(name);
   if (app) return app;
-  app = { name, views: [], installed: undefined, latest: null, unfinished: false, doing: "", done: 0, error: "", keep: false };
+  app = { name, views: [], installed: undefined, latest: null, size: null, disk: null, listed: title.size ?? "", unfinished: false, doing: "", done: 0, error: "", keep: false };
   // What uninstalling could leave in place, if the player asks.
   app.keeps = title.game ? "Keep save games" : title.app.data?.length ? "Keep my settings" : "";
   apps.set(name, app);
   refresh(app).catch((error) => fail(app, error));
   const check = () =>
-    tauri.invoke("latest_version", { name }).then(
-      (latest) => set(app, { latest }),
+    tauri.invoke("latest_release", { name }).then(
+      ({ version, size, disk }) => set(app, { latest: version, size, disk }),
       (error) => console.warn(error),
     );
   check();
@@ -130,6 +152,26 @@ function track(title) {
   setInterval(check, 3 * 60 * 60 * 1000);
   setInterval(() => refresh(app).catch(console.error), 2000);
   return app;
+}
+
+/** A title's size, which inside the app follows what would really be downloaded. */
+export function sizeLabel(title) {
+  const node = element("span", { className: "size", textContent: title.size ?? "" });
+  if (tauri && (title.app || title.game)) {
+    node.dataset.size = title.name;
+    node.textContent = sized(track(title));
+  }
+  return node;
+}
+
+/** The space a title takes once installed; empty where that is not known beforehand. */
+export function diskLabel(title) {
+  const node = element("span", { className: "size" });
+  if (tauri && title.game) {
+    node.dataset.disk = title.name;
+    node.textContent = occupied(track(title));
+  }
+  return node;
 }
 
 /** Controls for a title the app can install, or null where it cannot. */

@@ -25,7 +25,7 @@ fn main() {
             catalog::catalog,
             apps::installed_version,
             apps::unfinished,
-            apps::latest_version,
+            apps::latest_release,
             apps::install,
             apps::launch,
             apps::uninstall,

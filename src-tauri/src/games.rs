@@ -67,6 +67,23 @@ pub struct Manifest {
     files: Vec<Entry>,
 }
 
+impl Manifest {
+    /// The bytes a fresh install downloads; a piece used twice is fetched once.
+    pub fn download_size(&self) -> u64 {
+        let pieces: HashMap<&str, u64> = self
+            .files
+            .iter()
+            .flat_map(|entry| &entry.chunks)
+            .map(|Piece(name, _, packed)| (name.as_str(), *packed))
+            .collect();
+        pieces.values().sum()
+    }
+
+    pub fn installed_size(&self) -> u64 {
+        self.files.iter().map(|entry| entry.size).sum()
+    }
+}
+
 /// Kept in the game's folder, so that it can be updated and removed without the
 /// catalogue.
 #[derive(Serialize, Deserialize)]
