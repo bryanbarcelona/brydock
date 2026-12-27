@@ -11,7 +11,7 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use tauri::async_runtime::spawn_blocking;
-use tauri::{AppHandle, Manager};
+use tauri::AppHandle;
 
 const BUILT_IN: &str = include_str!("../../public/catalog.json");
 /// Only releases from this account can be installed, whatever the site says.
@@ -22,6 +22,14 @@ const SITE: &str = match option_env!("BRYDOCK_SITE") {
     Some(site) => site,
     None => "https://brydock.bryanbarcelona.com",
 };
+
+/// Games are only downloaded from here. Test builds set `BRYDOCK_GAMES`.
+const GAMES: &str = match option_env!("BRYDOCK_GAMES") {
+    Some(address) => address,
+    None => "https://downloads.bryanbarcelona.com/",
+};
+/// Folders in local app data that no game may claim, and so never delete.
+const SHARED: [&str; 7] = ["brygroup", "brydock", "microsoft", "programs", "temp", "packages", "google"];
 
 static CURRENT: RwLock<Option<String>> = RwLock::new(None);
 
@@ -41,6 +49,7 @@ pub struct Title {
     pub name: String,
     brand: String,
     pub app: Option<App>,
+    pub game: Option<Game>,
     #[serde(default)]
     pub links: Vec<Link>,
 }
@@ -54,6 +63,22 @@ pub struct Link {
 pub struct App {
     pub repo: String,
     pub product: String,
+    /// The app's folders in local and roaming app data, removed with it.
+    #[serde(default)]
+    pub data: Vec<String>,
+}
+
+/// A game installed piece by piece, from its manifest.
+#[derive(Deserialize)]
+pub struct Game {
+    pub manifest: String,
+    pub product: String,
+    /// Folders the game keeps in local app data, removed with it.
+    #[serde(default)]
+    pub data: Vec<String>,
+    /// Save files within those folders, which the player may keep.
+    #[serde(default)]
+    pub saves: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -71,15 +96,31 @@ fn parse(json: &str) -> Result<Catalog, String> {
         if let Some(app) = &title.app {
             let own = app.repo.strip_prefix(OWNER).is_some_and(|name| !name.contains(['/', '?', '#']));
             // The product names a registry key and a program file.
-            if !own || app.product.contains(['\\', '/', ':']) {
+            let data = app.data.iter().all(|name| plain(name) && !SHARED.contains(&name.to_ascii_lowercase().as_str()));
+            if !own || !data || app.product.contains(['\\', '/', ':']) {
                 return Err(format!("{} is not an app BryDock may install", title.name));
             }
+        }
+        if title.game.as_ref().is_some_and(|game| !allowed(game)) {
+            return Err(format!("{} is not a game BryDock may install", title.name));
         }
         if title.links.iter().any(|link| !link.url.starts_with("https://")) {
             return Err(format!("{} has a link that is not https", title.name));
         }
     }
     Ok(catalog)
+}
+
+/// One folder name: nothing that could reach outside its parent.
+fn plain(name: &str) -> bool {
+    !name.is_empty() && !name.ends_with(['.', ' ']) && !name.contains(['\\', '/', ':', '*', '?', '"', '<', '>', '|'])
+}
+
+fn allowed(game: &Game) -> bool {
+    game.manifest.starts_with(GAMES)
+        && game.manifest.ends_with("/manifest.json")
+        && plain(&game.product)
+        && game.data.iter().all(|name| plain(name) && !SHARED.contains(&name.to_ascii_lowercase().as_str()))
 }
 
 /// The catalogue in use.
@@ -103,7 +144,7 @@ fn fetch() -> Result<String, String> {
 
 #[tauri::command]
 pub async fn catalog(handle: AppHandle) -> Result<Store, String> {
-    let cache = handle.path().app_cache_dir().map_err(|e| e.to_string())?.join("catalog.json");
+    let cache = crate::home::folder(&handle)?.join("catalog.json");
     spawn_blocking(move || {
         let json = fetch()
             .inspect(|json| {
@@ -124,4 +165,14 @@ pub async fn catalog(handle: AppHandle) -> Result<Store, String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_built_in_catalogue_is_accepted() {
+        parse(BUILT_IN).unwrap();
+    }
 }

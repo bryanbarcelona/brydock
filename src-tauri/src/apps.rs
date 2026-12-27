@@ -19,7 +19,8 @@ use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
 use winreg::enums::HKEY_CURRENT_USER;
 use winreg::RegKey;
 
-use crate::catalog::{self, App};
+use crate::catalog::{self, App, Game};
+use crate::games;
 
 const SETUP_SUFFIX: &str = "_x64-setup.exe";
 
@@ -40,16 +41,23 @@ struct Asset {
 #[derive(Clone, Serialize)]
 #[serde(tag = "step", rename_all = "lowercase")]
 pub enum Progress {
+    Checking { done: u64, total: u64 },
     Downloading { received: u64, total: u64 },
     Installing,
 }
 
-fn find(name: &str) -> Result<App, String> {
+/// How a title is installed: by its own installer, or piece by piece.
+enum Target {
+    App(App),
+    Game(Game),
+}
+
+fn find(name: &str) -> Result<Target, String> {
     catalog::current()?
         .titles
         .into_iter()
         .find(|title| title.name == name)
-        .and_then(|title| title.app)
+        .and_then(|title| title.game.map(Target::Game).or(title.app.map(Target::App)))
         .ok_or_else(|| format!("{name} cannot be installed"))
 }
 
@@ -134,7 +142,14 @@ fn download(asset: &Asset, target: &Path, mut report: impl FnMut(u64)) -> Result
 }
 
 fn run_install(name: &str, progress: &Channel<Progress>) -> Result<String, String> {
-    let app = find(name)?;
+    let app = match find(name)? {
+        Target::App(app) => app,
+        Target::Game(game) => {
+            return games::install(&game, &|step| {
+                let _ = progress.send(step);
+            });
+        }
+    };
     let release = latest(&app)?;
     let asset = release
         .assets
@@ -169,35 +184,68 @@ fn run_install(name: &str, progress: &Channel<Progress>) -> Result<String, Strin
 /// The installed version, read locally so it is cheap enough to poll.
 #[tauri::command]
 pub fn installed_version(name: String) -> Result<Option<String>, String> {
-    Ok(installed(&find(&name)?).map(|(version, _)| version))
+    let found = match find(&name)? {
+        Target::App(app) => installed(&app),
+        Target::Game(game) => games::installed(&game.product),
+    };
+    Ok(found.map(|(version, _)| version))
+}
+
+/// Whether a game's download was left unfinished, to be resumed or discarded.
+#[tauri::command]
+pub fn unfinished(name: String) -> Result<bool, String> {
+    Ok(match find(&name)? {
+        Target::App(_) => false,
+        Target::Game(game) => games::unfinished(&game.product),
+    })
 }
 
 #[tauri::command]
 pub async fn latest_version(name: String) -> Result<String, String> {
-    spawn_blocking(move || Ok(version(&latest(&find(&name)?)?)))
-        .await
-        .map_err(|e| e.to_string())?
+    spawn_blocking(move || match find(&name)? {
+        Target::App(app) => Ok(version(&latest(&app)?)),
+        Target::Game(game) => Ok(games::latest(&game)?.version),
+    })
+    .await
+    .map_err(|e| e.to_string())?
 }
 
-/// Removes an app the way Windows would, without its windows. The app's own
-/// settings are kept, as they are when its uninstaller's box is left unticked.
-#[tauri::command]
-pub async fn uninstall(name: String) -> Result<(), String> {
-    spawn_blocking(move || {
-        let app = find(&name)?;
-        let (_, folder) = installed(&app).ok_or("It is not installed")?;
-        Command::new(folder.join("uninstall.exe"))
-            .arg("/S")
-            .status()
-            .map_err(|e| format!("The uninstaller did not start: {e}"))?;
-        // NSIS hands over to a copy of itself and returns before it has finished.
-        for _ in 0..120 {
-            if installed(&app).is_none() {
-                return Ok(());
+/// Removes an app the way Windows would, without its windows, and then its data.
+fn remove_app(app: &App, keep_data: bool) -> Result<(), String> {
+    let (_, folder) = installed(app).ok_or("It is not installed")?;
+    Command::new(folder.join("uninstall.exe"))
+        .arg("/S")
+        .status()
+        .map_err(|e| format!("The uninstaller did not start: {e}"))?;
+    // NSIS hands over to a copy of itself and returns before it has finished.
+    for _ in 0..120 {
+        if installed(app).is_none() {
+            if !keep_data {
+                for root in ["LOCALAPPDATA", "APPDATA"] {
+                    for name in &app.data {
+                        let Some(root) = std::env::var_os(root) else { continue };
+                        match fs::remove_dir_all(Path::new(&root).join(name)) {
+                            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                                return Err(format!("Some data could not be removed: {error}"));
+                            }
+                            _ => {}
+                        }
+                    }
+                }
             }
-            thread::sleep(Duration::from_millis(500));
+            return Ok(());
         }
-        Err("The app is still installed".into())
+        thread::sleep(Duration::from_millis(500));
+    }
+    Err("The app is still installed".into())
+}
+
+/// Removes a title and everything it left, unless saves or settings are to stay.
+#[tauri::command]
+pub async fn uninstall(name: String, keep: bool) -> Result<(), String> {
+    spawn_blocking(move || match find(&name)? {
+        Target::App(app) => remove_app(&app, keep),
+        Target::Game(game) => games::uninstall(&game.product, keep),
     })
     .await
     .map_err(|e| e.to_string())?
@@ -253,7 +301,10 @@ pub async fn install(name: String, progress: Channel<Progress>) -> Result<String
 
 #[tauri::command]
 pub fn launch(name: String) -> Result<(), String> {
-    let app = find(&name)?;
+    let app = match find(&name)? {
+        Target::App(app) => app,
+        Target::Game(game) => return games::launch(&game.product),
+    };
     let (_, folder) = installed(&app).ok_or("It is not installed")?;
     Command::new(executable(&app, &folder))
         .current_dir(&folder)
@@ -269,7 +320,9 @@ mod tests {
     #[test]
     #[ignore = "downloads the real release"]
     fn downloads_the_latest_release_intact() {
-        let app = find("The Good Bits").unwrap();
+        let Ok(Target::App(app)) = find("The Good Bits") else {
+            panic!("not an app");
+        };
         let release = latest(&app).unwrap();
         let asset = release
             .assets

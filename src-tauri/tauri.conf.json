@@ -8,6 +8,7 @@
     "withGlobalTauri": true,
     "windows": [
       {
+        "create": false,
         "title": "BryDock",
         "width": 1280,
         "height": 820,
@@ -32,7 +33,8 @@
     ],
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "installerHooks": "hooks.nsh"
       }
     },
     "createUpdaterArtifacts": true

@@ -108,7 +108,7 @@ A title is installable when `catalog.json` gives it
 public, and its latest release needs a `*_x64-setup.exe` asset: an NSIS
 installer that installs per user, as Tauri builds them. BryDock downloads it,
 checks GitHub's SHA-256 digest and runs it with `/S`; uninstalling runs the
-app's `uninstall.exe /S`, which keeps its settings. `product` is the name
+app's `uninstall.exe /S`, then removes its `data` folders. `product` is the name
 Windows lists it under.
 
 `cargo test -- --ignored` (in `src-tauri/`) downloads the real release and
@@ -116,6 +116,47 @@ checks it.
 
 Before handing the launcher to anyone: it still loads Three.js and Inter from
 jsDelivr (bundle both).
+
+### Installing games
+
+Games too large for an installer come from R2 in pieces. A catalogue entry names
+the manifest, the name Windows lists, the game's folders in local app data and
+which files in them are saves (at most one `*` per pattern):
+
+```json
+"game": {
+  "manifest": "https://downloads.bryanbarcelona.com/protocol-halcyon/manifest.json",
+  "product": "Protocol Halcyon",
+  "data": ["ProtocolHalcyon"],
+  "saves": []
+}
+```
+
+Cut a build into pieces, then upload what the bucket (`brydock-games`) lacks:
+
+```powershell
+uv run --with fastcdc python scripts/pack_game.py BUILD.zip 0.1.0 protocol-halcyon
+uv run --with boto3 python scripts/upload_game.py protocol-halcyon --prune
+```
+
+The upload reads its key from `~/.brydock-r2.txt` (`access_key_id=`,
+`secret_access_key=`, `endpoint=`), never kept in the repository.
+
+- A piece is named by its checksum, so an update downloads only what changed, and
+  an interrupted download resumes.
+- The game goes to `%LOCALAPPDATA%\Programs\<product>` and carries its own
+  uninstaller (a copy of BryDock), so Windows' Settings can remove it too.
+- Uninstalling removes the game, its shortcuts, its Windows entry and its `data`
+  folders. "Keep save games" spares only the files listed in `saves`.
+- The Visual C++ runtime in the build is run if the PC lacks it, and never removed.
+- Only `downloads.bryanbarcelona.com` is accepted. Test builds set
+  `BRYDOCK_GAMES` (and `BRYDOCK_SITE`) while compiling.
+
+## Data and removal
+
+BryDock keeps its data in `%LOCALAPPDATA%\BryGroup\BryDock`, and uninstalling it
+removes that folder (`src-tauri/hooks.nsh`). Uninstalling a title removes its
+`data` folders too, unless the player chooses to keep saves or settings.
 
 ## Download site
 

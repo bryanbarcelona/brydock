@@ -3,14 +3,28 @@
 
 mod apps;
 mod catalog;
+mod games;
+mod home;
 mod update;
 
 fn main() {
+    // A game's folder holds a copy of this program as its uninstaller.
+    if std::env::args().nth(1).as_deref() == Some("--uninstall") {
+        std::process::exit(match games::uninstall_here() {
+            Ok(()) => 0,
+            Err(error) => {
+                eprintln!("{error}");
+                1
+            }
+        });
+    }
     tauri::Builder::default()
+        .setup(|app| home::open(app))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .invoke_handler(tauri::generate_handler![
             catalog::catalog,
             apps::installed_version,
+            apps::unfinished,
             apps::latest_version,
             apps::install,
             apps::launch,

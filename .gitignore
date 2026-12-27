@@ -14,3 +14,4 @@ site/img/marks/
 site/catalog.json
 __pycache__/
 cloudflare_api.txt
+packages/

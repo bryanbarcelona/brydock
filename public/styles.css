@@ -118,6 +118,9 @@ button.action:disabled { cursor: progress; }
 .copy .controls .action { margin-top: 22px; }
 .remove { margin-top: 22px; background: none; border: 0; color: var(--soft); font-size: 0.8rem; text-decoration: underline; cursor: pointer; }
 .tile .remove { margin-top: 6px; }
+.keep { display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; color: var(--soft); font-size: 0.8rem; position: relative; }
+.keep[hidden] { display: none; }
+.tile .keep { margin-top: 8px; }
 #replay { position: fixed; z-index: 5; right: 18px; bottom: 12px; }
 
 .back { display: inline-block; margin-bottom: 16px; color: var(--muted); text-decoration: none; }

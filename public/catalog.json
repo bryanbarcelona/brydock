@@ -48,9 +48,15 @@
       "name": "Protocol Halcyon",
       "cover": "/img/covers/protocol-halcyon.jpg",
       "banner": "/img/covers/protocol-halcyon-banner.jpg",
-      "status": "Test build",
+      "status": "Beta",
       "platform": "Windows",
       "size": "2.5 GB",
+      "game": {
+        "manifest": "https://downloads.bryanbarcelona.com/protocol-halcyon/manifest.json",
+        "product": "Protocol Halcyon",
+        "data": ["ProtocolHalcyon"],
+        "saves": []
+      },
       "summary": "Some research is not meant to leave the building.",
       "about": [
         "The Hanseatic Directorate of Special Scientific Projects does not publish its findings. It does not confirm its sites, name its staff or say what it keeps below them.",
@@ -70,7 +76,8 @@
       "size": "",
       "app": {
         "repo": "bryanbarcelona/the-good-bits",
-        "product": "The Good Bits"
+        "product": "The Good Bits",
+        "data": ["io.github.bryanbarcelona.goodbits"]
       },
       "summary": "Turns your holiday clips and photos into a montage cut to music. Runs entirely on your computer.",
       "url": null,
