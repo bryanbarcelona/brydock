@@ -3,7 +3,6 @@
 const list = document.querySelector(".promises");
 
 function arrive(node, share, wait) {
-  node.classList.add("waiting");
   setTimeout(() => {
     new IntersectionObserver(([entry], watcher) => {
       if (!entry.isIntersecting) return;

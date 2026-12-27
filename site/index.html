@@ -8,6 +8,7 @@
   <link rel="icon" href="/img/brydock.svg" type="image/svg+xml">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/inter@5/index.min.css">
   <link rel="stylesheet" href="/style.css">
+  <noscript><style>.promises.waiting li, .shot.waiting { opacity: 1; translate: none; }</style></noscript>
 </head>
 <body>
   <canvas id="field" aria-hidden="true"></canvas>
@@ -29,17 +30,17 @@
       </svg></a>
     <p class="facts">Windows 10 or 11</p>
     <p class="note">The installer is not code-signed yet. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
-    <ul class="promises">
+    <ul class="promises waiting">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rest"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.200 2 7 6"/><path pathLength="1" d="M4 4l16 16"/></g><g class="tint"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.200 2 7 6"/></g><g class="cross"><path pathLength="1" d="M4 4l16 16"/></g></svg><b>No account</b>Nothing to sign up for. Download it and go.</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rest"><path d="M4 4v16h16"/><path class="bar" d="M8 16v-4"/><path class="bar" d="M12.500 16V8"/><path class="bar" d="M17 16v-6"/><path pathLength="1" d="M4 4l16 16"/></g><g class="tint"><path d="M4 4v16h16"/><path class="bar" d="M8 16v-4"/><path class="bar" d="M12.500 16V8"/><path class="bar" d="M17 16v-6"/></g><g class="cross"><path pathLength="1" d="M4 4l16 16"/></g></svg><b>No analytics</b>BryDock collects nothing about you.</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rest"><path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19 9.500a4 4 0 0 1 0 5"/><path pathLength="1" d="M4 4l16 16"/></g><g class="tint"><path d="M4 10v4h3l9 5V5l-9 5z"/><path d="M19 9.500a4 4 0 0 1 0 5"/></g><g class="cross"><path pathLength="1" d="M4 4l16 16"/></g></svg><b>No ads</b>Just the things you came to install.</li>
     </ul>
-    <img class="shot" src="/img/launcher.jpg" alt="The BryDock launcher showing its featured titles">
+    <img class="shot waiting" src="/img/launcher.jpg" alt="The BryDock launcher showing its featured titles">
   </main>
 
   <footer>A <b>Bry</b>Group company</footer>
   <script src="/background.js"></script>
-  <script src="/cards.js"></script>
+  <script src="/cards.js" onerror="document.querySelectorAll('.waiting').forEach((node) => node.classList.remove('waiting'))"></script>
   <script>
     // The newest release, so that a new version needs no new page. Without an answer the button stays as it is.
     fetch("https://api.github.com/repos/bryanbarcelona/brydock/releases/latest")
