@@ -87,3 +87,11 @@ footer { padding: 40px 20px 28px; font-size: 0.75rem; }
 .promises li:hover .cross { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 0.3s 0.3s, opacity 0s 0.3s; }
 .promises .bar { transform-box: fill-box; transform-origin: bottom; }
 @media (prefers-reduced-motion: reduce) { .promises li, .promises li::after, .promises .tint, .promises .cross { transition: none !important; } }
+
+/* The headline assembles itself on load; hovering colours it, and leaving takes the colour back. */
+h1 .line { display: block; }
+h1 .word { display: inline-block; white-space: nowrap; }
+h1 .letter { display: inline-block; transition: color 0.3s, translate 0.3s; transition-delay: calc(var(--order) * 18ms); animation: gather 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--order) * 28ms) backwards; }
+h1:hover .letter { color: var(--shade); translate: 0 -3px; }
+@keyframes gather { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--spin)) scale(0.4); filter: blur(6px); color: var(--shade); } }
+@media (prefers-reduced-motion: reduce) { h1 .letter { animation: none; transition: none; } h1:hover .letter { translate: none; } }
