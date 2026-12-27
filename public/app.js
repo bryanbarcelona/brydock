@@ -267,25 +267,29 @@ function render({ brands, titles }) {
   });
 }
 
-// In the app the catalogue comes from the download site, and so does any art
-// this build of BryDock does not carry.
+// In the app the catalogue and its art come from the download site. The art this
+// build carries is only for when the site cannot be reached.
 async function load() {
   const tauri = window.__TAURI__?.core;
   let data;
   let site = "";
+  let offline = "";
   if (tauri) {
     const store = await tauri.invoke("catalog");
     data = JSON.parse(store.json);
-    site = store.site;
+    if (store.fresh) site = store.site;
+    else offline = store.site;
   } else {
     const response = await fetch("/catalog.json", { cache: "no-cache" });
     if (!response.ok) throw new Error(`catalog.json: ${response.status}`);
     data = await response.json();
   }
   const locate = async (path) => {
-    if (!path || !site) return path;
+    if (!path) return path;
+    if (site) return site + path;
+    if (!offline) return path;
     const local = await fetch(path, { method: "HEAD" }).catch(() => null);
-    return local?.ok && local.headers.get("content-type")?.startsWith("image/") ? path : site + path;
+    return local?.ok && local.headers.get("content-type")?.startsWith("image/") ? path : offline + path;
   };
   await Promise.all([
     ...data.brands.map(async (brand) => (brand.icon = await locate(`/img/marks/${brand.mark}.svg`))),

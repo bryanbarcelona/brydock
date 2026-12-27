@@ -25,8 +25,8 @@ npx wrangler deploy
 ```
 
 The first copies the catalogue and every image it names into `site/`. Offline,
-BryDock uses the last copy it fetched, and has none before it was first online. Art that a
-build already carries is used from the app, so give changed art a new file name.
+BryDock uses the last copy it fetched, and has none before it was first online. Pictures come from
+the site too; the copies a build carries are used only when it cannot be reached.
 A new division's look, or a new way of installing, still needs a new BryDock.
 A fetched catalogue may only install releases from `bryanbarcelona` repositories
 and link to `https` addresses.

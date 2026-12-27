@@ -83,6 +83,8 @@ pub struct Game {
 pub struct Store {
     json: String,
     site: &'static str,
+    /// Whether it came from the site just now, and so should its pictures.
+    fresh: bool,
 }
 
 fn parse(json: &str) -> Result<Catalog, String> {
@@ -144,6 +146,7 @@ fn fetch() -> Result<String, String> {
 pub async fn catalog(handle: AppHandle) -> Result<Store, String> {
     let cache = crate::home::folder(&handle)?.join("catalog.json");
     spawn_blocking(move || {
+        let mut fresh = true;
         let json = fetch()
             .inspect(|json| {
                 // A copy that cannot be saved only matters the next time offline.
@@ -153,13 +156,14 @@ pub async fn catalog(handle: AppHandle) -> Result<Store, String> {
             })
             .or_else(|error| {
                 eprintln!("catalogue not fetched: {error}");
+                fresh = false;
                 fs::read_to_string(&cache)
                     .map_err(|e| e.to_string())
                     .and_then(|json| parse(&json).map(|_| json))
             })
             .map_err(|e| format!("No saved copy of the store: {e}"))?;
         *CURRENT.write().map_err(|e| e.to_string())? = Some(json.clone());
-        Ok(Store { json, site: SITE })
+        Ok(Store { json, site: SITE, fresh })
     })
     .await
     .map_err(|e| e.to_string())?
