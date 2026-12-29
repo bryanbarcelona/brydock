@@ -20,7 +20,7 @@
   <main>
     <h1><span class="lead">Everything together.</span><br><span class="rest">Do it <span class="way">the Bry way.</span></span></h1>
     <p>One clean launcher to install, update and start what BryGroup makes.</p>
-    <a class="download" href="https://github.com/bryanbarcelona/brydock/releases/latest/download/BryDock-setup.exe">Download for Windows<small id="release" hidden></small>
+    <a class="download" href="https://github.com/bryanbarcelona/brydock/releases/latest/download/BryDock-setup.exe"><span id="system">Download for Windows</span><small id="release" hidden></small>
       <svg aria-hidden="true">
         <linearGradient id="mako">
           <stop offset="0" stop-color="#8b5cf6"/><stop offset="0.3" stop-color="#357ba3"/><stop offset="0.6" stop-color="#38aaac"/><stop offset="0.8" stop-color="#79d6ae"/><stop offset="1" stop-color="#38aaac"/>
@@ -28,8 +28,9 @@
         </linearGradient>
         <rect pathLength="100"/>
       </svg></a>
-    <p class="facts">Windows 10 or 11</p>
-    <p class="note">The installer is not code-signed yet. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+    <p class="facts" id="needs">Windows 10 or 11</p>
+    <p class="note" id="warning">The installer is not code-signed yet. If Windows warns you, choose <b>More info</b>, then <b>Run anyway</b>.</p>
+    <p class="others">Also for <a data-system="mac" href="#">macOS</a> and <a data-system="linux" href="#">Linux</a></p>
     <ul class="promises waiting">
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rest"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.200 2 7 6"/><path pathLength="1" d="M4 4l16 16"/></g><g class="tint"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-4 3.5-6 7-6s6.200 2 7 6"/></g><g class="cross"><path pathLength="1" d="M4 4l16 16"/></g></svg><b>No account</b>Nothing to sign up for. Download it and go.</li>
       <li><svg viewBox="0 0 24 24" aria-hidden="true"><g class="rest"><path d="M4 4v16h16"/><path class="bar" d="M8 16v-4"/><path class="bar" d="M12.500 16V8"/><path class="bar" d="M17 16v-6"/><path pathLength="1" d="M4 4l16 16"/></g><g class="tint"><path d="M4 4v16h16"/><path class="bar" d="M8 16v-4"/><path class="bar" d="M12.500 16V8"/><path class="bar" d="M17 16v-6"/></g><g class="cross"><path pathLength="1" d="M4 4l16 16"/></g></svg><b>No analytics</b>BryDock collects nothing about you.</li>
@@ -41,6 +42,7 @@
   <footer>A <b>Bry</b>Group company</footer>
   <script src="/background.js"></script>
   <script src="/cards.js" onerror="document.querySelectorAll('.waiting').forEach((node) => node.classList.remove('waiting'))"></script>
+  <script src="/systems.js"></script>
   <script>
     // The newest release, so that a new version needs no new page. Without an answer the button stays as it is.
     fetch("https://api.github.com/repos/bryanbarcelona/brydock/releases/latest")

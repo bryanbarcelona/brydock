@@ -168,7 +168,9 @@ removes that folder (`src-tauri/hooks.nsh`). Uninstalling a title removes its
 
 `.github/workflows/build.yml` tests BryDock on all three and builds the Mac and
 Linux downloads on GitHub. It never holds the update key, so those builds are
-unsigned for updates until signed on the release PC.
+unsigned for updates until signed on the release PC: after pushing the tag and
+creating the release with the Windows files, run
+`uv run python scripts/add_platforms.py`.
 
 - What differs when installing an app is in `src-tauri/src/system/`. A release
   is offered on a system if it carries `_x64-setup.exe`, a `.dmg` or an

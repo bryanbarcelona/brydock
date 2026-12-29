@@ -4,7 +4,6 @@ name: build
 
 on:
   push:
-    branches: [cross-platform]
     tags: ["v*"]
   workflow_dispatch:
 
