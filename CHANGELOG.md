@@ -1,3 +1,10 @@
+## v0.4.0 (2026-12-29)
+
+### Feat
+
+- offer Mac and Linux downloads and sign them on the release PC
+- build BryDock for macOS and Linux as well as Windows
+
 ## v0.3.0 (2026-12-27)
 
 ### Feat
