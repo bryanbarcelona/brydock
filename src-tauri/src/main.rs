@@ -5,6 +5,7 @@ mod apps;
 mod catalog;
 mod games;
 mod home;
+mod system;
 mod update;
 
 fn main() {

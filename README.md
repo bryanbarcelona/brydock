@@ -164,6 +164,20 @@ BryDock keeps its data in `%LOCALAPPDATA%\BryGroup\BryDock`, and uninstalling it
 removes that folder (`src-tauri/hooks.nsh`). Uninstalling a title removes its
 `data` folders too, unless the player chooses to keep saves or settings.
 
+## Windows, macOS and Linux
+
+`.github/workflows/build.yml` tests BryDock on all three and builds the Mac and
+Linux downloads on GitHub. It never holds the update key, so those builds are
+unsigned for updates until signed on the release PC.
+
+- What differs when installing an app is in `src-tauri/src/system/`. A release
+  is offered on a system if it carries `_x64-setup.exe`, a `.dmg` or an
+  `.AppImage`; name images with `universal`, or `aarch64` / `x64` on macOS and
+  `amd64` on Linux.
+- Games install on Windows only. The catalogue's `game.systems` defaults to that.
+- The Mac build has no Apple Developer signature, so macOS asks before first
+  opening it (System Settings, Privacy & Security, Open Anyway).
+
 ## Download site
 
 `site/` is the public website and the only thing `wrangler.jsonc` deploys: one

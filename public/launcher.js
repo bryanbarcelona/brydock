@@ -9,6 +9,7 @@ function label(app) {
   if (app.doing) return app.doing;
   if (app.error) return "Try again";
   if (app.installed === undefined) return "Checking…";
+  if (!app.installed && app.systems && !app.available) return `${app.systems.join(" and ")} only`;
   if (!app.installed) return app.unfinished ? "Resume download" : "Install";
   return app.latest && app.latest !== app.installed ? "Update" : "Play";
 }
@@ -30,6 +31,7 @@ const facts = {
   size: (app) => (app.size ? measure(app.size) : app.listed.size),
   disk: (app) => (app.disk ? measure(app.disk) : ""),
   version: (app) => app.latest ?? "",
+  platform: (app) => app.systems?.join(", ") || app.listed.platform,
   // Below 1.0 is a beta; from 1.0 a title needs no label.
   status: (app) => (app.latest ? (app.latest.startsWith("0.") ? "Beta" : "") : app.listed.status),
 };
@@ -42,7 +44,8 @@ function draw(app) {
   for (const view of app.views) {
     view.drawn = true;
     view.main.textContent = label(app);
-    view.main.disabled = Boolean(app.doing) || app.installed === undefined;
+    const unavailable = !app.installed && app.systems && !app.available;
+    view.main.disabled = Boolean(app.doing) || app.installed === undefined || Boolean(unavailable);
     view.main.style.setProperty("--done", `${app.done}%`);
     view.main.title = app.error;
     const removable = app.installed || app.unfinished;
@@ -139,14 +142,14 @@ function track(title) {
   const name = title.name;
   let app = apps.get(name);
   if (app) return app;
-  app = { name, views: [], installed: undefined, latest: null, size: null, disk: null, listed: { size: title.size ?? "", status: title.status ?? "" }, unfinished: false, doing: "", done: 0, error: "", keep: false };
+  app = { name, views: [], installed: undefined, latest: null, size: null, disk: null, listed: { size: title.size ?? "", status: title.status ?? "", platform: title.platform ?? "" }, systems: null, available: true, unfinished: false, doing: "", done: 0, error: "", keep: false };
   // What uninstalling could leave in place, if the player asks.
   app.keeps = title.game ? "Keep save games" : title.app.data?.length ? "Keep my settings" : "";
   apps.set(name, app);
   refresh(app).catch((error) => fail(app, error));
   const check = () =>
     tauri.invoke("latest_release", { name }).then(
-      ({ version, size, disk }) => set(app, { latest: version, size, disk }),
+      ({ version, size, disk, systems, available }) => set(app, { latest: version, size, disk, systems, available }),
       (error) => console.warn(error),
     );
   check();

@@ -59,7 +59,7 @@ function product(title, brand) {
   const facts = [
     ["Studio", `${brand.strong}${brand.light}`],
     ["Price", title.price],
-    ["Platform", title.platform],
+    ["Platform", fact(title, "platform")],
     ["Version", fact(title, "version")],
     ["Download", fact(title, "size")],
     ["Installed", fact(title, "disk")],
@@ -211,7 +211,7 @@ function tile(title, brand) {
     { className: "tile" },
     make("a", { href: page(title), ariaLabel: title.name }, cover),
     make("h3", {}, make("a", { href: page(title), textContent: title.name })),
-    make("p", { className: "meta" }, title.platform ?? "", fact(title, "size")),
+    make("p", { className: "meta" }, fact(title, "platform"), fact(title, "size")),
   );
   const install = installControls(title, "action small");
   if (install) node.append(install);

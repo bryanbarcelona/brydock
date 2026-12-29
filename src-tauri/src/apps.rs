@@ -7,8 +7,6 @@ use std::fs::{self, File};
 use std::io::{Read, Write};
 use std::path::{Path, PathBuf};
 use std::process::Command;
-use std::thread;
-use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -16,13 +14,9 @@ use tauri::AppHandle;
 use tauri::async_runtime::spawn_blocking;
 use tauri::ipc::Channel;
 use ureq::tls::{RootCerts, TlsConfig, TlsProvider};
-use winreg::enums::HKEY_CURRENT_USER;
-use winreg::RegKey;
-
 use crate::catalog::{self, App, Game};
 use crate::games;
-
-const SETUP_SUFFIX: &str = "_x64-setup.exe";
+use crate::system;
 
 #[derive(Deserialize)]
 struct Release {
@@ -61,25 +55,7 @@ fn find(name: &str) -> Result<Target, String> {
         .ok_or_else(|| format!("{name} cannot be installed"))
 }
 
-/// The installed version and folder, read from the entry Windows lists under Apps.
-fn installed(app: &App) -> Option<(String, PathBuf)> {
-    let key = RegKey::predef(HKEY_CURRENT_USER)
-        .open_subkey(format!(
-            r"Software\Microsoft\Windows\CurrentVersion\Uninstall\{}",
-            app.product
-        ))
-        .ok()?;
-    let version: String = key.get_value("DisplayVersion").ok()?;
-    let folder: String = key.get_value("InstallLocation").ok()?;
-    let folder = PathBuf::from(folder.trim_matches('"'));
-    executable(app, &folder).is_file().then_some((version, folder))
-}
-
-fn executable(app: &App, folder: &Path) -> PathBuf {
-    folder.join(format!("{}.exe", app.product))
-}
-
-/// HTTP through Windows' own TLS and certificate store.
+/// HTTP through the system's own TLS and certificate store.
 pub fn http() -> ureq::Agent {
     let tls = TlsConfig::builder()
         .provider(TlsProvider::NativeTls)
@@ -141,6 +117,21 @@ fn download(asset: &Asset, target: &Path, mut report: impl FnMut(u64)) -> Result
     Ok(())
 }
 
+/// The file of a release that installs on this system.
+fn asset(release: &Release) -> Option<&Asset> {
+    let names: Vec<&str> = release.assets.iter().map(|asset| asset.name.as_str()).collect();
+    system::pick(&names).map(|index| &release.assets[index])
+}
+
+/// The systems a release can be installed on, by the files it carries.
+fn systems(release: &Release) -> Vec<String> {
+    [("Windows", "_x64-setup.exe"), ("macOS", ".dmg"), ("Linux", ".AppImage")]
+        .into_iter()
+        .filter(|(_, suffix)| release.assets.iter().any(|asset| asset.name.ends_with(suffix)))
+        .map(|(label, _)| label.to_owned())
+        .collect()
+}
+
 fn run_install(name: &str, progress: &Channel<Progress>) -> Result<String, String> {
     let app = match find(name)? {
         Target::App(app) => app,
@@ -151,11 +142,7 @@ fn run_install(name: &str, progress: &Channel<Progress>) -> Result<String, Strin
         }
     };
     let release = latest(&app)?;
-    let asset = release
-        .assets
-        .iter()
-        .find(|asset| asset.name.ends_with(SETUP_SUFFIX))
-        .ok_or("The latest release has no Windows installer")?;
+    let asset = asset(&release).ok_or_else(|| format!("The latest release has nothing for {}", system::LABEL))?;
     let file_name = Path::new(&asset.name)
         .file_name()
         .ok_or("The installer has no usable name")?;
@@ -168,14 +155,8 @@ fn run_install(name: &str, progress: &Channel<Progress>) -> Result<String, Strin
     })
     .and_then(|()| {
         let _ = progress.send(Progress::Installing);
-        // /S runs the NSIS installer without any of its own windows.
-        let exit = Command::new(&setup)
-            .arg("/S")
-            .status()
-            .map_err(|e| format!("The installer did not start: {e}"))?;
-        exit.success()
-            .then(|| version(&release))
-            .ok_or_else(|| format!("The installer failed ({exit})"))
+        let version = version(&release);
+        system::install(&app, &setup, &version).map(|()| version)
     });
     let _ = fs::remove_file(&setup);
     result
@@ -185,7 +166,7 @@ fn run_install(name: &str, progress: &Channel<Progress>) -> Result<String, Strin
 #[tauri::command]
 pub fn installed_version(name: String) -> Result<Option<String>, String> {
     let found = match find(&name)? {
-        Target::App(app) => installed(&app),
+        Target::App(app) => system::installed(&app),
         Target::Game(game) => games::installed(&game.product),
     };
     Ok(found.map(|(version, _)| version))
@@ -207,6 +188,9 @@ pub struct Newest {
     version: String,
     size: Option<u64>,
     disk: Option<u64>,
+    /// Where it runs, and whether this system is one of those.
+    systems: Vec<String>,
+    available: bool,
 }
 
 #[tauri::command]
@@ -214,47 +198,43 @@ pub async fn latest_release(name: String) -> Result<Newest, String> {
     spawn_blocking(move || match find(&name)? {
         Target::App(app) => {
             let release = latest(&app)?;
-            let setup = release.assets.iter().find(|asset| asset.name.ends_with(SETUP_SUFFIX));
-            Ok(Newest { version: version(&release), size: setup.map(|asset| asset.size), disk: None })
+            let setup = asset(&release);
+            Ok(Newest {
+                version: version(&release),
+                size: setup.map(|asset| asset.size),
+                disk: None,
+                systems: systems(&release),
+                available: setup.is_some(),
+            })
         }
         Target::Game(game) => {
             let manifest = games::latest(&game)?;
             let (size, disk) = (Some(manifest.download_size()), Some(manifest.installed_size()));
-            Ok(Newest { version: manifest.version, size, disk })
+            let available = game.systems.iter().any(|name| name == system::LABEL);
+            Ok(Newest { version: manifest.version, size, disk, systems: game.systems, available })
         }
     })
     .await
     .map_err(|e| e.to_string())?
 }
 
-/// Removes an app the way Windows would, without its windows, and then its data.
+/// Removes an app without any windows of its own, and then its data.
 fn remove_app(app: &App, keep_data: bool) -> Result<(), String> {
-    let (_, folder) = installed(app).ok_or("It is not installed")?;
-    Command::new(folder.join("uninstall.exe"))
-        .arg("/S")
-        .status()
-        .map_err(|e| format!("The uninstaller did not start: {e}"))?;
-    // NSIS hands over to a copy of itself and returns before it has finished.
-    for _ in 0..120 {
-        if installed(app).is_none() {
-            if !keep_data {
-                for root in ["LOCALAPPDATA", "APPDATA"] {
-                    for name in &app.data {
-                        let Some(root) = std::env::var_os(root) else { continue };
-                        match fs::remove_dir_all(Path::new(&root).join(name)) {
-                            Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
-                                return Err(format!("Some data could not be removed: {error}"));
-                            }
-                            _ => {}
-                        }
-                    }
-                }
-            }
-            return Ok(());
-        }
-        thread::sleep(Duration::from_millis(500));
+    system::remove(app)?;
+    if keep_data {
+        return Ok(());
     }
-    Err("The app is still installed".into())
+    for root in system::data_roots() {
+        for name in &app.data {
+            match fs::remove_dir_all(root.join(name)) {
+                Err(error) if error.kind() != std::io::ErrorKind::NotFound => {
+                    return Err(format!("Some data could not be removed: {error}"));
+                }
+                _ => {}
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Removes a title and everything it left, unless saves or settings are to stay.
@@ -280,11 +260,7 @@ pub fn open_link(url: String) -> Result<(), String> {
     {
         return Err("That link is not in the catalogue".into());
     }
-    Command::new("explorer")
-        .arg(url)
-        .spawn()
-        .map(drop)
-        .map_err(|e| e.to_string())
+    system::open(&url)
 }
 
 /// The launcher's own uninstaller, present only when it was installed.
@@ -322,12 +298,7 @@ pub fn launch(name: String) -> Result<(), String> {
         Target::App(app) => app,
         Target::Game(game) => return games::launch(&game.product),
     };
-    let (_, folder) = installed(&app).ok_or("It is not installed")?;
-    Command::new(executable(&app, &folder))
-        .current_dir(&folder)
-        .spawn()
-        .map(drop)
-        .map_err(|e| e.to_string())
+    system::start(&app)
 }
 
 #[cfg(test)]
@@ -341,11 +312,7 @@ mod tests {
             panic!("not an app");
         };
         let release = latest(&app).unwrap();
-        let asset = release
-            .assets
-            .iter()
-            .find(|asset| asset.name.ends_with(SETUP_SUFFIX))
-            .unwrap();
+        let asset = asset(&release).unwrap();
         let target = std::env::temp_dir().join("brydock-test-setup.exe");
         let mut last = 0;
         let result = download(asset, &target, |received| last = received);

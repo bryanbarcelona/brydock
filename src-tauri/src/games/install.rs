@@ -1,4 +1,4 @@
-//! Installs games too large for an installer, piece by piece.
+//! Installs games piece by piece.
 //!
 //! A game's manifest lists each file as a row of pieces named by their checksum.
 //! Only pieces that are not already on this PC are downloaded, so an update
@@ -37,52 +37,17 @@ use winreg::enums::{HKEY_CURRENT_USER, HKEY_LOCAL_MACHINE};
 use crate::apps::{Progress, http};
 use crate::catalog::Game;
 
+use super::{Manifest, Piece, inside, latest};
+
 const UNINSTALL: &str = r"Software\Microsoft\Windows\CurrentVersion\Uninstall";
 const RECORD: &str = "brydock-game.json";
 const WORKERS: usize = 6;
 const ATTEMPTS: u32 = 4;
-const LARGEST_PIECE: u64 = 8 << 20;
 /// Left free beyond what the game needs.
 const SPARE: u64 = 500 << 20;
 const NO_WINDOW: u32 = 0x0800_0000;
 
 type Report<'a> = &'a (dyn Fn(Progress) + Sync);
-
-/// A piece: its checksum, its length and its length as downloaded.
-#[derive(Clone, Serialize, Deserialize)]
-pub struct Piece(String, u64, u64);
-
-#[derive(Clone, Serialize, Deserialize)]
-struct Entry {
-    path: String,
-    size: u64,
-    chunks: Vec<Piece>,
-}
-
-#[derive(Serialize, Deserialize)]
-pub struct Manifest {
-    pub version: String,
-    launch: String,
-    runtime: Option<String>,
-    files: Vec<Entry>,
-}
-
-impl Manifest {
-    /// The bytes a fresh install downloads; a piece used twice is fetched once.
-    pub fn download_size(&self) -> u64 {
-        let pieces: HashMap<&str, u64> = self
-            .files
-            .iter()
-            .flat_map(|entry| &entry.chunks)
-            .map(|Piece(name, _, packed)| (name.as_str(), *packed))
-            .collect();
-        pieces.values().sum()
-    }
-
-    pub fn installed_size(&self) -> u64 {
-        self.files.iter().map(|entry| entry.size).sum()
-    }
-}
 
 /// Kept in the game's folder, so that it can be updated and removed without the
 /// catalogue.
@@ -118,45 +83,6 @@ fn places(product: &str) -> Result<Places, String> {
 
 fn record(folder: &Path) -> Option<Record> {
     serde_json::from_slice(&fs::read(folder.join(RECORD)).ok()?).ok()
-}
-
-/// A path from a manifest, refused unless it stays inside the game's folder.
-fn inside(folder: &Path, path: &str) -> Result<PathBuf, String> {
-    let safe = !path.is_empty()
-        && path.split('/').all(|part| {
-            !part.is_empty() && !part.ends_with(['.', ' ']) && !part.contains(['\\', ':', '*', '?', '"', '<', '>', '|'])
-        });
-    safe.then(|| folder.join(path))
-        .ok_or_else(|| format!("The game lists an unsafe file: {path}"))
-}
-
-fn check(manifest: &Manifest) -> Result<(), String> {
-    let folder = Path::new("");
-    for entry in &manifest.files {
-        inside(folder, &entry.path)?;
-        let sound = entry.chunks.iter().all(|Piece(name, length, _)| {
-            name.len() == 64 && name.bytes().all(|b| b.is_ascii_hexdigit()) && *length <= LARGEST_PIECE
-        });
-        if !sound || entry.chunks.iter().map(|piece| piece.1).sum::<u64>() != entry.size {
-            return Err(format!("The game's file list is damaged at {}", entry.path));
-        }
-    }
-    inside(folder, &manifest.launch)?;
-    if let Some(runtime) = &manifest.runtime {
-        inside(folder, runtime)?;
-    }
-    Ok(())
-}
-
-pub fn latest(game: &Game) -> Result<Manifest, String> {
-    let manifest: Manifest = http()
-        .get(&game.manifest)
-        .header("Cache-Control", "no-cache")
-        .call()
-        .and_then(|mut response| response.body_mut().with_config().limit(64 << 20).read_json())
-        .map_err(|e| format!("Could not reach the game server: {e}"))?;
-    check(&manifest)?;
-    Ok(manifest)
 }
 
 /// The installed version and folder, read from the entry Windows lists under Apps.
@@ -592,14 +518,6 @@ pub fn uninstall_here() -> Result<(), String> {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn unsafe_paths_are_refused() {
-        for path in ["../a", "a/../b", "C:/a", "/a", "a\\b", "a//b", "a."] {
-            assert!(inside(Path::new("game"), path).is_err(), "{path}");
-        }
-        assert!(inside(Path::new("game"), "Content/Paks/a.ucas").is_ok());
-    }
 
     #[test]
     fn save_patterns_match_one_folder_level() {

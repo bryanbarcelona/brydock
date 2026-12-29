@@ -33,20 +33,49 @@ def tagged_version() -> str:
 
 def build(version: str) -> None:
     """Build the launcher and its installer as ``version``."""
-    if not KEY.is_file():
+    if sys.platform == "win32" and not KEY.is_file():
         raise SystemExit(f"Update key missing: {KEY}")
     npx = shutil.which("npx")
     if npx is None:
         raise SystemExit("npx was not found")
     with tempfile.TemporaryDirectory() as folder:
         config = Path(folder) / "config.json"
-        config.write_text(json.dumps({"version": version}), encoding="utf-8")
-        env = os.environ | {
-            "TAURI_SIGNING_PRIVATE_KEY": KEY.read_text(encoding="utf-8"),
-            "TAURI_SIGNING_PRIVATE_KEY_PASSWORD": "",
-        }
+        settings: dict[str, object] = {"version": version}
+        env = dict(os.environ)
         command = [npx, "--yes", "@tauri-apps/cli@2", "build", "--config", str(config)]
+        if sys.platform == "win32":
+            env["TAURI_SIGNING_PRIVATE_KEY"] = KEY.read_text(encoding="utf-8")
+            env["TAURI_SIGNING_PRIVATE_KEY_PASSWORD"] = ""
+        else:
+            # Mac and Linux builds are made on GitHub, which never holds the
+            # update key; they are signed on this PC afterwards.
+            settings["bundle"] = {"createUpdaterArtifacts": False}
+            if sys.platform == "darwin":
+                command += ["--target", "universal-apple-darwin", "--bundles", "app,dmg"]
+            else:
+                command += ["--bundles", "appimage"]
+        config.write_text(json.dumps(settings), encoding="utf-8")
         subprocess.run(command, cwd=ROOT, env=env, check=True)
+
+
+def collect_other(version: str) -> None:
+    """Put a Mac or Linux build in ``dist/`` under names that do not change."""
+    shutil.rmtree(DIST, ignore_errors=True)
+    DIST.mkdir()
+    if sys.platform == "darwin":
+        bundles = ROOT / "src-tauri/target/universal-apple-darwin/release/bundle"
+        image = bundles / "dmg" / f"BryDock_{version}_universal.dmg"
+        shutil.copyfile(image, DIST / "BryDock.dmg")
+        tar = shutil.which("tar")
+        if tar is None:
+            raise SystemExit("tar was not found")
+        archive = [tar, "-czf", str(DIST / "BryDock.app.tar.gz"), "BryDock.app"]
+        subprocess.run(archive, cwd=bundles / "macos", check=True)
+    else:
+        bundles = ROOT / "src-tauri/target/release/bundle/appimage"
+        image = bundles / f"BryDock_{version}_amd64.AppImage"
+        shutil.copyfile(image, DIST / "BryDock.AppImage")
+    print(f"{image.name} -> {DIST}")
 
 
 def collect(version: str) -> None:
@@ -75,4 +104,7 @@ if __name__ == "__main__":
         raise SystemExit("usage: build.py")
     release = tagged_version()
     build(release)
-    collect(release)
+    if sys.platform == "win32":
+        collect(release)
+    else:
+        collect_other(release)

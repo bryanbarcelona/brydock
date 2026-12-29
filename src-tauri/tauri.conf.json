@@ -29,8 +29,14 @@
       "nsis"
     ],
     "icon": [
-      "icons/icon.ico"
+      "icons/icon.ico",
+      "icons/128x128.png",
+      "icons/icon.png",
+      "icons/icon.icns"
     ],
+    "macOS": {
+      "signingIdentity": "-"
+    },
     "windows": {
       "nsis": {
         "installMode": "currentUser",

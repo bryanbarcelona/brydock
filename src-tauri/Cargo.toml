@@ -16,6 +16,8 @@ sha2 = "0.10"
 tauri = { version = "2", features = [] }
 tauri-plugin-updater = { version = "2", default-features = false, features = ["native-tls", "zip"] }
 ureq = { version = "3", default-features = false, features = ["json", "native-tls"] }
+
+[target.'cfg(windows)'.dependencies]
 winreg = "0.55"
 windows = { version = "0.62", features = [
     "Win32_Storage_FileSystem",

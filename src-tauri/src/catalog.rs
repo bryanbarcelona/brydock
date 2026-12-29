@@ -77,6 +77,12 @@ pub struct Game {
     /// Save files within those folders, which the player may keep.
     #[serde(default)]
     pub saves: Vec<String>,
+    #[serde(default = "windows_only")]
+    pub systems: Vec<String>,
+}
+
+fn windows_only() -> Vec<String> {
+    vec!["Windows".into()]
 }
 
 #[derive(Serialize)]
